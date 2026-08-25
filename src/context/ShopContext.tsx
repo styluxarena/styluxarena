@@ -1,0 +1,581 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { Product, CartItem, CurrencyCode, Order, ProductCategory, FilterState, UserProfile } from '../types';
+import { PRODUCTS, CURRENCIES } from '../data/products';
+
+export interface ToastMessage {
+  id: string;
+  title: string;
+  message?: string;
+  type?: 'success' | 'info' | 'warning';
+}
+
+interface ShopContextType {
+  // Products
+  products: Product[];
+  selectedProduct: Product | null;
+  setSelectedProduct: (product: Product | null) => void;
+
+  // User & Authentication
+  user: UserProfile | null;
+  isAuthOpen: boolean;
+  setIsAuthOpen: (open: boolean) => void;
+  loginWithGoogle: (customEmail?: string, customName?: string) => Promise<boolean>;
+  loginWithEmail: (email: string, password: string, name?: string) => Promise<boolean>;
+  registerWithEmail: (name: string, email: string, password: string) => Promise<boolean>;
+  logout: () => void;
+
+  // Cart
+  cart: CartItem[];
+  cartCount: number;
+  cartSubtotal: number;
+  addToCart: (product: Product, quantity?: number, selectedVariants?: Record<string, string>) => void;
+  removeFromCart: (cartItemId: string) => void;
+  updateCartQuantity: (cartItemId: string, quantity: number) => void;
+  clearCart: () => void;
+
+  // Wishlist
+  wishlist: string[]; // product ids
+  toggleWishlist: (productId: string) => void;
+  isInWishlist: (productId: string) => boolean;
+
+  // Currency
+  currency: CurrencyCode;
+  setCurrency: (code: CurrencyCode) => void;
+  formatPrice: (amountInUSD: number) => string;
+
+  // Filters & Search
+  filters: FilterState;
+  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
+  setCategory: (category: ProductCategory) => void;
+  setSearchQuery: (query: string) => void;
+  filteredProducts: Product[];
+  resetFilters: () => void;
+
+  // UI Modals & Drawers
+  isCartOpen: boolean;
+  setIsCartOpen: (open: boolean) => void;
+  isWishlistOpen: boolean;
+  setIsWishlistOpen: (open: boolean) => void;
+  isCheckoutOpen: boolean;
+  setIsCheckoutOpen: (open: boolean) => void;
+  isOrdersOpen: boolean;
+  setIsOrdersOpen: (open: boolean) => void;
+
+  // Orders
+  orders: Order[];
+  createOrder: (orderData: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'trackingNumber' | 'status'>) => Order;
+
+  // Coupons
+  appliedCoupon: { code: string; discountPercent?: number; fixedDiscount?: number; freeShipping?: boolean } | null;
+  applyCoupon: (code: string) => { success: boolean; message: string };
+  removeCoupon: () => void;
+
+  // Toasts
+  toasts: ToastMessage[];
+  addToast: (toast: Omit<ToastMessage, 'id'>) => void;
+  removeToast: (id: string) => void;
+}
+
+const ShopContext = createContext<ShopContextType | undefined>(undefined);
+
+const STORAGE_KEYS = {
+  CART: 'stylux_cart_v1',
+  WISHLIST: 'stylux_wishlist_v1',
+  ORDERS: 'stylux_orders_v1',
+  CURRENCY: 'stylux_currency_v1',
+  USER: 'stylux_user_v1',
+};
+
+export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [products] = useState<Product[]>(PRODUCTS);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Currency
+  const [currency, setCurrencyState] = useState<CurrencyCode>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.CURRENCY);
+      return (saved as CurrencyCode) || 'USD';
+    } catch {
+      return 'USD';
+    }
+  });
+
+  const setCurrency = (code: CurrencyCode) => {
+    setCurrencyState(code);
+    try {
+      localStorage.setItem(STORAGE_KEYS.CURRENCY, code);
+    } catch {}
+  };
+
+  // Cart
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.CART);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+    } catch {}
+  }, [cart]);
+
+  // Wishlist
+  const [wishlist, setWishlist] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.WISHLIST);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(wishlist));
+    } catch {}
+  }, [wishlist]);
+
+  // Orders
+  const [orders, setOrders] = useState<Order[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.ORDERS);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    } catch {}
+  }, [orders]);
+
+  // User & Auth State
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.USER);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (user) {
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.USER);
+      }
+    } catch {}
+  }, [user]);
+
+  const loginWithGoogle = async (customEmail?: string, customName?: string): Promise<boolean> => {
+    const email = customEmail || 'taiwoanike13@gmail.com';
+    const cleanName = customName || email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || 'Google Member';
+    const newUser: UserProfile = {
+      id: `google_${Date.now()}`,
+      name: cleanName,
+      email: email.trim().toLowerCase(),
+      avatar: `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80`,
+      provider: 'google',
+      memberTier: 'Gold VIP',
+      joinedDate: new Date().toISOString(),
+    };
+    setUser(newUser);
+    setIsAuthOpen(false);
+    addToast({
+      title: 'Google Sign-In Successful',
+      message: `Welcome back to Stylux Arena, ${newUser.name}!`,
+      type: 'success',
+    });
+    return true;
+  };
+
+  const loginWithEmail = async (email: string, _password: string, name?: string): Promise<boolean> => {
+    if (!email || !email.includes('@')) {
+      addToast({
+        title: 'Sign In Error',
+        message: 'Please enter a valid email address.',
+        type: 'warning',
+      });
+      return false;
+    }
+    const resolvedName = name || email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const newUser: UserProfile = {
+      id: `usr_${Date.now()}`,
+      name: resolvedName,
+      email: email.trim().toLowerCase(),
+      provider: 'email',
+      memberTier: 'Silver VIP',
+      joinedDate: new Date().toISOString(),
+    };
+    setUser(newUser);
+    setIsAuthOpen(false);
+    addToast({
+      title: 'Logged In Successfully',
+      message: `Welcome back, ${newUser.name}!`,
+      type: 'success',
+    });
+    return true;
+  };
+
+  const registerWithEmail = async (name: string, email: string, _password: string): Promise<boolean> => {
+    if (!email || !email.includes('@') || !name.trim()) {
+      addToast({
+        title: 'Registration Error',
+        message: 'Please provide a valid name and email address.',
+        type: 'warning',
+      });
+      return false;
+    }
+    const newUser: UserProfile = {
+      id: `usr_${Date.now()}`,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      provider: 'email',
+      memberTier: 'Member',
+      joinedDate: new Date().toISOString(),
+    };
+    setUser(newUser);
+    setIsAuthOpen(false);
+    addToast({
+      title: 'Account Created',
+      message: `Welcome to Stylux Arena Circle, ${newUser.name}!`,
+      type: 'success',
+    });
+    return true;
+  };
+
+  const logout = () => {
+    setUser(null);
+    addToast({
+      title: 'Signed Out',
+      message: 'You have been logged out of your account.',
+      type: 'info',
+    });
+  };
+
+  // Modals state
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+
+  // Coupons
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountPercent?: number;
+    fixedDiscount?: number;
+    freeShipping?: boolean;
+  } | null>(null);
+
+  // Toasts
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const addToast = (toast: Omit<ToastMessage, 'id'>) => {
+    const id = 't-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
+    setToasts((prev) => [...prev, { ...toast, id }]);
+    setTimeout(() => {
+      removeToast(id);
+    }, 4000);
+  };
+
+  const removeToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  // Filters State
+  const initialFilters: FilterState = {
+    category: 'all',
+    searchQuery: '',
+    minPrice: 0,
+    maxPrice: 500,
+    minRating: 0,
+    inStockOnly: false,
+    sortBy: 'featured',
+  };
+
+  const [filters, setFilters] = useState<FilterState>(initialFilters);
+
+  const setCategory = (cat: ProductCategory) => {
+    setFilters((prev) => ({ ...prev, category: cat }));
+  };
+
+  const setSearchQuery = (query: string) => {
+    setFilters((prev) => ({ ...prev, searchQuery: query }));
+  };
+
+  const resetFilters = () => {
+    setFilters(initialFilters);
+  };
+
+  // Cart operations
+  const addToCart = (product: Product, quantity = 1, selectedVariants: Record<string, string> = {}) => {
+    // Fill default variants if not provided
+    const resolvedVariants = { ...selectedVariants };
+    if (product.variants) {
+      product.variants.forEach((v) => {
+        if (!resolvedVariants[v.name] && v.options.length > 0) {
+          resolvedVariants[v.name] = v.options[0];
+        }
+      });
+    }
+
+    const variantKey = Object.entries(resolvedVariants)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${k}:${v}`)
+      .join('|');
+
+    const cartItemId = `${product.id}__${variantKey}`;
+
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === cartItemId);
+      if (existing) {
+        return prev.map((item) =>
+          item.id === cartItemId ? { ...item, quantity: item.quantity + quantity } : item
+        );
+      } else {
+        return [
+          ...prev,
+          {
+            id: cartItemId,
+            productId: product.id,
+            product,
+            quantity,
+            selectedVariants: resolvedVariants,
+            unitPrice: product.price,
+          },
+        ];
+      }
+    });
+
+    addToast({
+      title: 'Added to Bag',
+      message: `${quantity}x ${product.name}`,
+      type: 'success',
+    });
+  };
+
+  const removeFromCart = (cartItemId: string) => {
+    setCart((prev) => prev.filter((item) => item.id !== cartItemId));
+  };
+
+  const updateCartQuantity = (cartItemId: string, quantity: number) => {
+    if (quantity <= 0) {
+      removeFromCart(cartItemId);
+      return;
+    }
+    setCart((prev) =>
+      prev.map((item) => (item.id === cartItemId ? { ...item, quantity } : item))
+    );
+  };
+
+  const clearCart = () => {
+    setCart([]);
+  };
+
+  const toggleWishlist = (productId: string) => {
+    const prod = products.find((p) => p.id === productId);
+    setWishlist((prev) => {
+      const exists = prev.includes(productId);
+      if (exists) {
+        addToast({
+          title: 'Removed from Saved Items',
+          message: prod ? prod.name : 'Item removed',
+          type: 'info',
+        });
+        return prev.filter((id) => id !== productId);
+      } else {
+        addToast({
+          title: 'Saved to Wishlist',
+          message: prod ? prod.name : 'Item saved',
+          type: 'success',
+        });
+        return [...prev, productId];
+      }
+    });
+  };
+
+  const isInWishlist = (productId: string) => {
+    return wishlist.includes(productId);
+  };
+
+  // Price formatting
+  const formatPrice = (amountInUSD: number): string => {
+    const curr = CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
+    const converted = amountInUSD * curr.rate;
+    if (curr.code === 'NGN') {
+      return `${curr.symbol}${converted.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
+    }
+    return `${curr.symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  // Coupons
+  const applyCoupon = (code: string) => {
+    const cleanCode = code.trim().toUpperCase();
+    if (cleanCode === 'STYLUX15' || cleanCode === 'LUXE15') {
+      setAppliedCoupon({ code: 'STYLUX15', discountPercent: 15 });
+      addToast({ title: 'Promo Applied!', message: '15% off discount applied to your order.', type: 'success' });
+      return { success: true, message: '15% discount applied successfully!' };
+    }
+    if (cleanCode === 'WELCOME10') {
+      setAppliedCoupon({ code: 'WELCOME10', discountPercent: 10 });
+      addToast({ title: 'Welcome Discount!', message: '10% off new customer discount applied.', type: 'success' });
+      return { success: true, message: '10% discount applied!' };
+    }
+    if (cleanCode === 'FREESHIP') {
+      setAppliedCoupon({ code: 'FREESHIP', freeShipping: true });
+      addToast({ title: 'Free Express Shipping!', message: 'Free shipping unlocked.', type: 'success' });
+      return { success: true, message: 'Free shipping promo active!' };
+    }
+    if (cleanCode === 'FLASH50') {
+      setAppliedCoupon({ code: 'FLASH50', fixedDiscount: 50 });
+      addToast({ title: 'VIP $50 Voucher!', message: '$50 instant savings applied.', type: 'success' });
+      return { success: true, message: '$50 discount applied!' };
+    }
+    return { success: false, message: 'Invalid promo code. Try STYLUX15, WELCOME10, or FLASH50' };
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    addToast({ title: 'Coupon Removed', message: 'Promo code cleared.', type: 'info' });
+  };
+
+  // Create order
+  const createOrder = (orderData: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'trackingNumber' | 'status'>): Order => {
+    const timestamp = Date.now();
+    const orderNumber = `LX-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    const trackingNumber = `TRK-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+
+    const newOrder: Order = {
+      ...orderData,
+      id: `ord-${timestamp}`,
+      orderNumber,
+      createdAt: new Date().toISOString(),
+      trackingNumber,
+      status: 'processing',
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
+    clearCart();
+    setAppliedCoupon(null);
+    return newOrder;
+  };
+
+  // Calculations
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartSubtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+
+  // Filtered Products
+  const filteredProducts = products.filter((product) => {
+    // Category check
+    if (filters.category !== 'all' && product.category !== filters.category) {
+      return false;
+    }
+    // Search query
+    if (filters.searchQuery.trim()) {
+      const q = filters.searchQuery.toLowerCase();
+      const matchName = product.name.toLowerCase().includes(q);
+      const matchTagline = product.tagline.toLowerCase().includes(q);
+      const matchDesc = product.description.toLowerCase().includes(q);
+      const matchCategory = product.category.toLowerCase().includes(q);
+      const matchSub = (product.subCategory || '').toLowerCase().includes(q);
+      const matchTags = product.tags.some((t) => t.toLowerCase().includes(q));
+      if (!matchName && !matchTagline && !matchDesc && !matchCategory && !matchSub && !matchTags) {
+        return false;
+      }
+    }
+    // Price range
+    if (product.price < filters.minPrice || product.price > filters.maxPrice) {
+      return false;
+    }
+    // Rating
+    if (product.rating < filters.minRating) {
+      return false;
+    }
+    // In Stock
+    if (filters.inStockOnly && !product.inStock) {
+      return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    if (filters.sortBy === 'price-low') return a.price - b.price;
+    if (filters.sortBy === 'price-high') return b.price - a.price;
+    if (filters.sortBy === 'rating') return b.rating - a.rating;
+    if (filters.sortBy === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+    // featured default: bestsellers and featured first
+    const scoreA = (a.isFeatured ? 2 : 0) + (a.isBestseller ? 1 : 0);
+    const scoreB = (b.isFeatured ? 2 : 0) + (b.isBestseller ? 1 : 0);
+    return scoreB - scoreA;
+  });
+
+  return (
+    <ShopContext.Provider
+      value={{
+        products,
+        selectedProduct,
+        setSelectedProduct,
+        user,
+        isAuthOpen,
+        setIsAuthOpen,
+        loginWithGoogle,
+        loginWithEmail,
+        registerWithEmail,
+        logout,
+        cart,
+        cartCount,
+        cartSubtotal,
+        addToCart,
+        removeFromCart,
+        updateCartQuantity,
+        clearCart,
+        wishlist,
+        toggleWishlist,
+        isInWishlist,
+        currency,
+        setCurrency,
+        formatPrice,
+        filters,
+        setFilters,
+        setCategory,
+        setSearchQuery,
+        filteredProducts,
+        resetFilters,
+        isCartOpen,
+        setIsCartOpen,
+        isWishlistOpen,
+        setIsWishlistOpen,
+        isCheckoutOpen,
+        setIsCheckoutOpen,
+        isOrdersOpen,
+        setIsOrdersOpen,
+        orders,
+        createOrder,
+        appliedCoupon,
+        applyCoupon,
+        removeCoupon,
+        toasts,
+        addToast,
+        removeToast,
+      }}
+    >
+      {children}
+    </ShopContext.Provider>
+  );
+};
+
+export const useShop = () => {
+  const context = useContext(ShopContext);
+  if (!context) {
+    throw new Error('useShop must be used within a ShopProvider');
+  }
+  return context;
+};

@@ -1,0 +1,8 @@
+{
+  "name": "Stylux Arena unisex",
+  "description": "A luxury multi-category boutique featuring 100% human hair HD lace wigs, fine 18k jewelry, French and Arabic perfumes, designer apparel, accessories, handbags, footwear, skincare body creams, cosmetics, wristwatches, artisan soaps, and beverages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
