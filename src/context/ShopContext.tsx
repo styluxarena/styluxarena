@@ -1,5 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Product, CartItem, CurrencyCode, Order, ProductCategory, FilterState, UserProfile } from '../types';
+import {
+  Product,
+  CartItem,
+  CurrencyCode,
+  Order,
+  ProductCategory,
+  FilterState,
+  UserProfile,
+  BeautyService,
+  BookingAppointment,
+  GiftCard,
+} from '../types';
 import { PRODUCTS, CURRENCIES } from '../data/products';
 
 export interface ToastMessage {
@@ -60,6 +71,24 @@ interface ShopContextType {
   setIsCheckoutOpen: (open: boolean) => void;
   isOrdersOpen: boolean;
   setIsOrdersOpen: (open: boolean) => void;
+  isBookingOpen: boolean;
+  setIsBookingOpen: (open: boolean) => void;
+  isGiftCardsOpen: boolean;
+  setIsGiftCardsOpen: (open: boolean) => void;
+  isPolicyOpen: boolean;
+  setIsPolicyOpen: (open: boolean) => void;
+  isContactOpen: boolean;
+  setIsContactOpen: (open: boolean) => void;
+  isChatOpen: boolean;
+  setIsChatOpen: (open: boolean) => void;
+
+  // Bookings & Appointments
+  appointments: BookingAppointment[];
+  bookAppointment: (data: Omit<BookingAppointment, 'id' | 'createdAt' | 'status'>) => BookingAppointment;
+
+  // Gift Cards
+  giftCards: GiftCard[];
+  purchaseGiftCard: (data: Omit<GiftCard, 'code' | 'balance' | 'expiryDate'>) => GiftCard;
 
   // Orders
   orders: Order[];
@@ -268,6 +297,75 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+
+  // Appointments
+  const [appointments, setAppointments] = useState<BookingAppointment[]>(() => {
+    try {
+      const saved = localStorage.getItem('stylux_appointments_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const bookAppointment = (data: Omit<BookingAppointment, 'id' | 'createdAt' | 'status'>): BookingAppointment => {
+    const newAppointment: BookingAppointment = {
+      ...data,
+      id: 'apt-' + Date.now().toString(36),
+      status: 'confirmed',
+      createdAt: new Date().toISOString(),
+    };
+    const updated = [newAppointment, ...appointments];
+    setAppointments(updated);
+    try {
+      localStorage.setItem('stylux_appointments_v1', JSON.stringify(updated));
+    } catch {}
+    addToast({
+      title: 'Appointment Confirmed! 💖',
+      message: `Your booking for ${data.serviceName} with ${data.stylist} on ${data.date} is secured!`,
+      type: 'success',
+    });
+    return newAppointment;
+  };
+
+  // Gift Cards
+  const [giftCards, setGiftCards] = useState<GiftCard[]>(() => {
+    try {
+      const saved = localStorage.getItem('stylux_giftcards_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const purchaseGiftCard = (data: Omit<GiftCard, 'code' | 'balance' | 'expiryDate'>): GiftCard => {
+    const randomCode = 'JUNE-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+    const expiry = new Date();
+    expiry.setFullYear(expiry.getFullYear() + 1);
+
+    const newCard: GiftCard = {
+      ...data,
+      code: randomCode,
+      balance: data.amount,
+      expiryDate: expiry.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    };
+    const updated = [newCard, ...giftCards];
+    setGiftCards(updated);
+    try {
+      localStorage.setItem('stylux_giftcards_v1', JSON.stringify(updated));
+    } catch {}
+    addToast({
+      title: 'E-Gift Card Issued! ✨',
+      message: `Gift card ${randomCode} ($${data.amount}) sent to ${data.recipientEmail}!`,
+      type: 'success',
+    });
+    return newCard;
+  };
 
   // Coupons
   const [appliedCoupon, setAppliedCoupon] = useState<{
@@ -421,10 +519,10 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Coupons
   const applyCoupon = (code: string) => {
     const cleanCode = code.trim().toUpperCase();
-    if (cleanCode === 'STYLUX15' || cleanCode === 'LUXE15') {
-      setAppliedCoupon({ code: 'STYLUX15', discountPercent: 15 });
-      addToast({ title: 'Promo Applied!', message: '15% off discount applied to your order.', type: 'success' });
-      return { success: true, message: '15% discount applied successfully!' };
+    if (cleanCode === 'STYLUX15' || cleanCode === 'LUXE15' || cleanCode === 'WELCOME15') {
+      setAppliedCoupon({ code: 'WELCOME15', discountPercent: 15 });
+      addToast({ title: 'Welcome 15% Promo Applied!', message: '15% off new customer discount applied to your cart.', type: 'success' });
+      return { success: true, message: '15% welcome discount applied successfully!' };
     }
     if (cleanCode === 'WELCOME10') {
       setAppliedCoupon({ code: 'WELCOME10', discountPercent: 10 });
@@ -557,6 +655,20 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsCheckoutOpen,
         isOrdersOpen,
         setIsOrdersOpen,
+        isBookingOpen,
+        setIsBookingOpen,
+        isGiftCardsOpen,
+        setIsGiftCardsOpen,
+        isPolicyOpen,
+        setIsPolicyOpen,
+        isContactOpen,
+        setIsContactOpen,
+        isChatOpen,
+        setIsChatOpen,
+        appointments,
+        bookAppointment,
+        giftCards,
+        purchaseGiftCard,
         orders,
         createOrder,
         appliedCoupon,

@@ -132,3 +132,43 @@ export interface UserProfile {
   joinedDate: string;
 }
 
+export interface BeautyService {
+  id: string;
+  title: string;
+  category: 'Hair Install' | 'Customization' | 'Styling' | 'Lashes & Makeup' | 'Maintenance';
+  durationMinutes: number;
+  price: number;
+  deposit: number;
+  description: string;
+  image: string;
+  includes: string[];
+}
+
+export interface BookingAppointment {
+  id: string;
+  serviceId: string;
+  serviceName: string;
+  servicePrice: number;
+  depositPaid: number;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  date: string;
+  timeSlot: string;
+  stylist: string;
+  notes?: string;
+  status: 'confirmed' | 'pending' | 'completed';
+  createdAt: string;
+}
+
+export interface GiftCard {
+  code: string;
+  recipientName: string;
+  recipientEmail: string;
+  senderName: string;
+  amount: number;
+  balance: number;
+  message?: string;
+  expiryDate: string;
+}
+
