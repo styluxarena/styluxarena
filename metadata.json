@@ -1,6 +1,6 @@
 {
-  "name": "Enhanced Beauty by June",
-  "description": "A luxury glam beauty boutique & VIP hair studio featuring 100% raw virgin human hair HD lace wigs, appointment booking, e-gift cards, 18k jewelry, couture apparel, French perfumes, and glowing cosmetics.",
+  "name": "Stylux Arena",
+  "description": "An all-in-one beauty and style arena featuring premium virgin hair wigs, luxury jewelry, signature perfumes, cosmetics, and professional salon styling appointments.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

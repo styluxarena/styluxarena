@@ -263,6 +263,42 @@ export const PRODUCTS: Product[] = [
 
   // 1. FINE JEWELRY (CHEAP & DISCOUNTED: $6 - $15)
   {
+    id: 'stylux-chain-01',
+    name: 'Stylux Signature 18K Solid Luxury Link Chain Necklace',
+    tagline: 'Hand-finished 18K solid gold finish link chain with diamond-cut shine',
+    description: 'Our flagship Stylux Arena handcrafted luxury link chain necklace, designed with heavy 18K gold vacuum plating over solid core with high-precision mirror polishing. Features seamless security box clasp with safety latches. 100% water-resistant, sweat-proof, and non-tarnish for everyday glam and statement layering.',
+    price: 12,
+    originalPrice: 280,
+    category: 'jewelry',
+    subCategory: 'Chains & Necklaces',
+    rating: 5.0,
+    reviewCount: 148,
+    images: [
+      '/chain1.png',
+      '/chain1.jpg',
+    ],
+    inStock: true,
+    stockCount: 35,
+    isBestseller: true,
+    isFeatured: true,
+    tags: ['18K Gold Chain', 'Stylux Signature', 'Link Chain', 'Non-Tarnish', 'Waterproof', 'Fine Jewelry'],
+    variants: [
+      { name: 'Chain Length', options: ['18 inches (Choker Style)', '20 inches (Standard Classic)', '22 inches (Statement)', '24 inches (Deep Drop)'] },
+      { name: 'Finish / Width', options: ['4mm Sleek Minimal', '6mm Bold Luxury', '8mm Heavyweight Statement'] },
+    ],
+    details: {
+      materialOrIngredients: '18K Heavy Micron Yellow Gold Finish over Solid 925 Core',
+      volumeOrSize: '4mm - 8mm link gauge, 18-24 inches',
+      origin: 'Arezzo, Italy',
+      careInstructions: '100% waterproof and sweat-resistant. Wipe with soft lint-free cloth.',
+      features: ['Triple PVD 18K gold vacuum coating', 'Custom double-safety box clasp', 'Non-tarnish, hypoallergenic, zero green skin'],
+    },
+    reviews: [
+      { id: 'rc1', userName: 'Chioma E.', rating: 5, date: 'Today', comment: 'The shine on this chain is unmatched! Heavy, luxurious feel and doesn’t fade even in the shower.', verified: true },
+      { id: 'rc2', userName: 'Zainab B.', rating: 5, date: '3 days ago', comment: 'Looks identical to real solid gold. Fast shipping and gorgeous packaging!', verified: true },
+    ],
+  },
+  {
     id: 'jewel-01',
     name: '18K Auric Radiant Sunburst Pendant Necklace',
     tagline: 'Solid 18k gold vermeil sun medallion with brilliant micro-pavé crystals',
@@ -409,6 +445,7 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 88,
     images: [
+      '/chain1.jpg',
       'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1000&q=80',
       'https://images.unsplash.com/photo-1611591475168-9635e9f8fb19?auto=format&fit=crop&w=1000&q=80',
     ],

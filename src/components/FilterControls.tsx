@@ -6,8 +6,6 @@ import {
   ArrowUpDown,
   RotateCcw,
   Star,
-  Check,
-  Sparkles,
 } from 'lucide-react';
 
 export const FilterControls: React.FC = () => {
@@ -26,22 +24,22 @@ export const FilterControls: React.FC = () => {
     filters.sortBy !== 'featured';
 
   return (
-    <div id="catalog-products-section" className="bg-white border-b border-pink-200 py-3.5 text-slate-800 shadow-xs">
+    <div id="catalog-products-section" className="bg-white border-b border-pink-200 py-4 text-slate-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
           
           {/* Category Title & Item Count */}
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight font-serif-lux">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight uppercase">
                 {activeCategoryMeta.label}
               </h2>
-              <span className="text-xs bg-pink-100 text-pink-700 px-2.5 py-0.5 rounded-full font-bold border border-pink-200">
+              <span className="text-xs bg-pink-100 text-pink-700 border border-pink-300 px-2.5 py-0.5 rounded-full font-mono font-bold">
                 {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              {filters.searchQuery ? `Searching for "${filters.searchQuery}"` : activeCategoryMeta.description}
+              {filters.searchQuery ? `Search results for "${filters.searchQuery}"` : activeCategoryMeta.description}
             </p>
           </div>
 
@@ -49,19 +47,19 @@ export const FilterControls: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             
             {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 bg-pink-50/70 border border-pink-200 px-3 py-1.5 rounded-xl text-xs">
+            <div className="flex items-center gap-2 bg-pink-50 border border-pink-200 px-3 py-1.5 rounded-xl text-xs">
               <ArrowUpDown className="w-3.5 h-3.5 text-pink-600" />
-              <label htmlFor="sort-select" className="text-slate-600 font-semibold">Sort:</label>
+              <label htmlFor="sort-select" className="text-slate-600 font-bold">Sort:</label>
               <select
                 id="sort-select"
                 value={filters.sortBy}
                 onChange={(e) => setFilters((prev) => ({ ...prev, sortBy: e.target.value as any }))}
-                className="bg-transparent text-slate-900 font-bold focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent text-slate-800 font-bold focus:outline-none cursor-pointer pr-1"
               >
                 <option value="featured">Featured & Bestsellers</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
-                <option value="rating">Highest Customer Rating</option>
+                <option value="rating">Highest Rated</option>
                 <option value="newest">New Arrivals</option>
               </select>
             </div>
@@ -69,16 +67,16 @@ export const FilterControls: React.FC = () => {
             {/* Filter Toggle Button */}
             <button
               onClick={() => setIsFilterPanelOpen(!isFilterPanelOpen)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 isFilterPanelOpen || hasActiveFilters
-                  ? 'bg-pink-600 text-white shadow-md'
-                  : 'bg-pink-50/70 hover:bg-pink-100 text-slate-700 border border-pink-200'
+                  ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-500/20'
+                  : 'bg-pink-50 hover:bg-pink-100 text-slate-700 border border-pink-200'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>
               {hasActiveFilters && (
-                <span className="w-2 h-2 rounded-full bg-amber-300 ml-0.5" />
+                <span className="w-2 h-2 rounded-full bg-yellow-300 ml-0.5 animate-pulse" />
               )}
             </button>
 
@@ -86,10 +84,10 @@ export const FilterControls: React.FC = () => {
             {hasActiveFilters && (
               <button
                 onClick={resetFilters}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer border border-rose-200"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-pink-600 hover:bg-pink-50 transition-colors cursor-pointer border border-pink-200"
                 title="Reset all filters"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3 h-3 text-pink-500" />
                 <span>Reset</span>
               </button>
             )}
@@ -103,7 +101,7 @@ export const FilterControls: React.FC = () => {
           <div className="mt-4 pt-4 border-t border-pink-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-in slide-in-from-top-2 duration-150 text-xs">
             
             {/* Price Filter */}
-            <div className="space-y-1.5 bg-pink-50/50 p-3 rounded-xl border border-pink-200/80">
+            <div className="space-y-1.5 bg-pink-50/60 p-3 rounded-2xl border border-pink-200">
               <label className="font-bold text-slate-800 block">
                 Max Price: {formatPrice(filters.maxPrice)}
               </label>
@@ -118,7 +116,7 @@ export const FilterControls: React.FC = () => {
                 }
                 className="w-full accent-pink-600 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-slate-500">
+              <div className="flex justify-between text-[10px] text-slate-500 font-mono">
                 <span>$5</span>
                 <span>$250</span>
                 <span>$500+</span>
@@ -126,17 +124,17 @@ export const FilterControls: React.FC = () => {
             </div>
 
             {/* Minimum Rating */}
-            <div className="space-y-1.5 bg-pink-50/50 p-3 rounded-xl border border-pink-200/80">
-              <label className="font-bold text-slate-800 block">Customer Rating</label>
+            <div className="space-y-1.5 bg-pink-50/60 p-3 rounded-2xl border border-pink-200">
+              <label className="font-bold text-slate-800 block">Minimum Rating</label>
               <div className="flex gap-1">
                 {[0, 4, 4.5, 4.8].map((rating) => (
                   <button
                     key={rating}
                     onClick={() => setFilters((prev) => ({ ...prev, minRating: rating }))}
-                    className={`flex-1 py-1 rounded-lg text-xs font-semibold flex items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                    className={`flex-1 py-1 rounded-lg text-xs font-bold flex items-center justify-center gap-0.5 transition-colors cursor-pointer ${
                       filters.minRating === rating
-                        ? 'bg-pink-600 text-white font-bold'
-                        : 'bg-white text-slate-700 hover:bg-pink-100 border border-pink-200'
+                        ? 'bg-pink-600 text-white shadow-sm'
+                        : 'bg-white text-slate-600 hover:text-pink-600 border border-pink-200'
                     }`}
                   >
                     {rating === 0 ? (
@@ -144,7 +142,7 @@ export const FilterControls: React.FC = () => {
                     ) : (
                       <>
                         <span>{rating}</span>
-                        <Star className="w-2.5 h-2.5 fill-current" />
+                        <Star className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
                       </>
                     )}
                   </button>
@@ -153,7 +151,7 @@ export const FilterControls: React.FC = () => {
             </div>
 
             {/* In-Stock Toggle */}
-            <div className="space-y-1.5 bg-pink-50/50 p-3 rounded-xl border border-pink-200/80 flex flex-col justify-between">
+            <div className="space-y-1.5 bg-pink-50/60 p-3 rounded-2xl border border-pink-200 flex flex-col justify-between">
               <label className="font-bold text-slate-800 block">Availability</label>
               <label className="flex items-center gap-2 cursor-pointer pt-1">
                 <input
@@ -164,7 +162,7 @@ export const FilterControls: React.FC = () => {
                   }
                   className="rounded border-pink-300 text-pink-600 focus:ring-pink-500 w-4 h-4 cursor-pointer accent-pink-600"
                 />
-                <span className="text-xs text-slate-700 font-medium">In-Stock Only (Immediate Dispatch)</span>
+                <span className="text-xs font-semibold text-slate-700">In Stock Items Only</span>
               </label>
             </div>
 
@@ -172,9 +170,9 @@ export const FilterControls: React.FC = () => {
             <div className="flex items-end">
               <button
                 onClick={resetFilters}
-                className="w-full py-2 bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border border-pink-300"
+                className="w-full py-2.5 bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 border border-pink-300 shadow-sm"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5 text-pink-600" />
                 <span>Reset All Filters</span>
               </button>
             </div>
