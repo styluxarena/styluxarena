@@ -150,7 +150,7 @@ export const AdminPage: React.FC = () => {
     const num = draftHero.slides.length + 1;
     const newSlide: HeroSlide = {
       id: `slide-${Date.now()}`,
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1920&q=85',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1280&q=75',
       label: `0${num} · NEW SLIDE`,
       caption: 'Luxury Hair & Style Showcase',
     };
@@ -191,7 +191,7 @@ export const AdminPage: React.FC = () => {
       subCategory: 'Fine Jewelry',
       rating: 5.0,
       reviewCount: 0,
-      images: ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1000&q=80'],
+      images: ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=75'],
       inStock: true,
       stockCount: 15,
       tags: [],
@@ -223,7 +223,7 @@ export const AdminPage: React.FC = () => {
       images:
         cleanImages.length > 0
           ? cleanImages
-          : ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1000&q=80'],
+          : ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=75'],
     };
 
     const nextProducts = isNewProduct

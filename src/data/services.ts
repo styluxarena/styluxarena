@@ -9,7 +9,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 130,
     deposit: 30,
     description: 'Flawless customized scalp melting with bleach knots, custom plucked hairline, skin-matched lace tint, braided foundation, oil treatment, and signature bone-straight or body-wave styling.',
-    image: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=600&q=75',
     includes: ['Custom Bleached Knots & Hairline Plucking', 'Skin-Tone Lace Tinting & Melting', 'Deep Conditioning Scalp Prep', 'Baby Hair Styling or Clean Edge Finish'],
   },
   {
@@ -20,7 +20,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 95,
     deposit: 25,
     description: 'Precision sewing machine wig construction customized to your exact head measurements. Includes elastic security band, combs, and customized plucked closure.',
-    image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=600&q=75',
     includes: ['Custom Head Circumference Sizing', 'Machine-Sewn Durability', 'Ready-to-Wear Pre-Cut Lace', 'Styling of Your Choice'],
   },
   {
@@ -31,7 +31,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 85,
     deposit: 20,
     description: 'Deep clarifying shampoo, steam hydration therapy, keratin gloss mask, precision trim, and featherweight mirror-shine ceramic silk press.',
-    image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=75',
     includes: ['Hydrating Steam Therapy', 'Split-End Dusting & Trim', 'Keratin High-Shine Glaze', 'Heat Protectant Infusion'],
   },
   {
@@ -42,7 +42,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 180,
     deposit: 50,
     description: 'Tension-free lightweight knotless box braids adorned with 100% human hair curly tendrils for an ethereal goddess aesthetic.',
-    image: 'https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=600&q=75',
     includes: ['Painless Clean Parting', 'Raw Human Hair Curls Added', 'Mousse & Satin Setting Dip', 'Scalp Elixir Application'],
   },
   {
@@ -53,7 +53,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 90,
     deposit: 25,
     description: 'Flawless camera-ready skin prep, contouring, customized eyeshadow, 3D luxury mink lashes, and glossy ombre lip combination.',
-    image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=75',
     includes: ['Hydrating Skin Prep & Primer', 'Airbrushed Foundation Finish', '3D Fluffy Mink Lashes', 'Setting Spray for 16-hr Wear'],
   },
   {
@@ -64,7 +64,7 @@ export const BEAUTY_SERVICES: BeautyService[] = [
     price: 110,
     deposit: 30,
     description: 'Handmade fans crafted for an ultra-wispy, fluttery, textured doll-eye look that enhances your natural eye shape without damaging natural lashes.',
-    image: 'https://images.unsplash.com/photo-1583001931096-959e9a1a6223?auto=format&fit=crop&w=800&q=80',
+    image: 'https://images.unsplash.com/photo-1583001931096-959e9a1a6223?auto=format&fit=crop&w=600&q=75',
     includes: ['Custom Eye Map Consultation', 'Medical-Grade Sensitive Adhesive', 'Complimentary Aftercare Spoolie & Cleanser', '2-3 Week Retention'],
   },
 ];

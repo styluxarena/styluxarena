@@ -532,7 +532,24 @@ html.light .bg-\[\#18181f\] {
 
 @media (prefers-reduced-motion: reduce) {
   .testimonials-track-left,
-  .testimonials-track-right {
+  .testimonials-track-right,
+  .category-track-left {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Boutique Category Single-Row Continuous Marquee (Pauses on Hover/Selection)
+   ========================================================================== */
+
+.category-track-left {
+  animation: testimonials-loop-left 36s linear infinite;
+  will-change: transform;
+}
+
+.category-marquee:hover .category-track-left,
+.category-marquee:active .category-track-left,
+.category-marquee:focus-within .category-track-left,
+.category-marquee.is-paused .category-track-left {
+  animation-play-state: paused;
 }

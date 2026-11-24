@@ -15,15 +15,14 @@ export const LocationSection: React.FC = () => {
       className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 pb-12"
     >
       <div className="liquid-glass rounded-3xl p-5 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Storefront Animated GIF Showcase */}
+        {/* Storefront Visual Showcase */}
         <div className="lg:col-span-6">
           <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl aspect-[16/10] bg-black/30">
             <img
-              src="/Stylux_area_outside overview_gif.gif"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/stylux-storefront.jpg';
-              }}
+              src="/stylux-storefront.jpg"
               alt="Stylux Arena Salon & Boutique Exterior"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />

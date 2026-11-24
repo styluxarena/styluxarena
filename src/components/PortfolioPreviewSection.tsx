@@ -229,6 +229,7 @@ export const PortfolioPreviewSection: React.FC = () => {
                     src={secondaryItem1.src}
                     alt={secondaryItem1.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-103"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent to-[#0e0e12]/80" />
@@ -290,6 +291,7 @@ export const PortfolioPreviewSection: React.FC = () => {
                     src={secondaryItem2.src}
                     alt={secondaryItem2.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-103"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent to-[#0e0e12]/80" />

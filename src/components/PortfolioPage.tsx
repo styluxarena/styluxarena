@@ -332,6 +332,7 @@ const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
               src={item.src}
               alt={item.title}
               loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-103"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/30 to-transparent pointer-events-none" />

@@ -31,7 +31,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-5 flex flex-col space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full border border-[#d4af37]/40 flex items-center justify-center p-1.5 bg-white/[0.04]">
-                <img src="/stylux-logo.png" alt="Stylux Arena" className="w-full h-full object-contain" />
+                <img src="/stylux-logo.png" alt="Stylux Arena" loading="lazy" decoding="async" className="w-full h-full object-contain" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-headline tracking-[0.18em] uppercase font-bold text-white text-sm">

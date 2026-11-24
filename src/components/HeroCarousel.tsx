@@ -10,27 +10,27 @@ interface CarouselSlide {
 const CAROUSEL_SLIDES: CarouselSlide[] = [
   {
     id: 'slide-jewelry',
-    image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1920&q=85',
+    image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1280&q=75',
     alt: 'Stylux Arena Fine Jewelry & 18K Gold Atelier',
   },
   {
     id: 'slide-wigs',
-    image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=1920&q=85',
+    image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=1280&q=75',
     alt: 'Stylux Arena Virgin Hair Styling & Extensions',
   },
   {
     id: 'slide-clothing',
-    image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1920&q=85',
+    image: 'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1280&q=75',
     alt: 'Stylux Arena Haute Evening Silks & Tailored Fashion',
   },
   {
     id: 'slide-leather',
-    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1920&q=85',
+    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1280&q=75',
     alt: 'Stylux Arena Italian Lambskin Handbags & Leather Goods',
   },
   {
     id: 'slide-perfume',
-    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1920&q=85',
+    image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1280&q=75',
     alt: 'Stylux Arena Botanical Body Care & Luxury Perfumes',
   },
 ];
