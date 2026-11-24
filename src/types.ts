@@ -3,15 +3,9 @@ export type ProductCategory =
   | 'wigs'
   | 'jewelry'
   | 'clothing'
-  | 'accessories'
   | 'handbags'
-  | 'shoes'
   | 'perfume'
-  | 'bodycream'
-  | 'powder'
-  | 'wristwatch'
-  | 'soap'
-  | 'drink';
+  | 'bodycream';
 
 export interface ProductVariant {
   name: string;

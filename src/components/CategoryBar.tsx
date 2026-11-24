@@ -7,15 +7,9 @@ import {
   Crown,
   Gem,
   Shirt,
-  Glasses,
   Briefcase,
-  Footprints,
   Flame,
   Droplets,
-  Feather,
-  Watch,
-  HeartHandshake,
-  GlassWater,
 } from 'lucide-react';
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -23,15 +17,9 @@ const iconMap: Record<string, React.ReactNode> = {
   Crown: <Crown className="w-3.5 h-3.5" />,
   Gem: <Gem className="w-3.5 h-3.5" />,
   Shirt: <Shirt className="w-3.5 h-3.5" />,
-  Glasses: <Glasses className="w-3.5 h-3.5" />,
   Briefcase: <Briefcase className="w-3.5 h-3.5" />,
-  Footprints: <Footprints className="w-3.5 h-3.5" />,
   Flame: <Flame className="w-3.5 h-3.5" />,
   Droplets: <Droplets className="w-3.5 h-3.5" />,
-  Feather: <Feather className="w-3.5 h-3.5" />,
-  Watch: <Watch className="w-3.5 h-3.5" />,
-  HeartHandshake: <HeartHandshake className="w-3.5 h-3.5" />,
-  GlassWater: <GlassWater className="w-3.5 h-3.5" />,
 };
 
 export const CategoryBar: React.FC = () => {
@@ -43,9 +31,9 @@ export const CategoryBar: React.FC = () => {
   };
 
   return (
-    <section className="bg-white/95 backdrop-blur-md border-b border-pink-200 py-3 sticky top-18 sm:top-22 z-30 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+    <section className="bg-[#121216]/75 backdrop-blur-xl border-b border-white/10 py-3 sticky top-[98px] md:top-[106px] z-30 shadow-[0_4px_24px_rgba(0,0,0,0.3)]">
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-16">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
           {CATEGORIES_META.map((cat) => {
             const isActive = filters.category === cat.id;
             const count = getCount(cat.id);
@@ -55,19 +43,19 @@ export const CategoryBar: React.FC = () => {
                 key={cat.id}
                 onClick={() => setCategory(cat.id)}
                 id={`cat-btn-${cat.id}`}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer uppercase tracking-wider ${
+                className={`relative flex items-center gap-2 px-4 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer uppercase tracking-[0.16em] transition-all border ${
                   isActive
-                    ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white shadow-md shadow-pink-500/25 scale-[1.02]'
-                    : 'bg-pink-50/80 text-slate-700 hover:bg-pink-100 hover:text-pink-600 border border-pink-200/80'
+                    ? 'bg-[#d4af37] text-[#121216] border-[#d4af37] shadow-[0_0_16px_rgba(212,175,55,0.25)]'
+                    : 'bg-white/[0.04] backdrop-blur-md text-[#d0c5af] hover:text-[#FAF7F2] border-white/10 hover:border-white/20 hover:bg-white/[0.08]'
                 }`}
               >
-                <span className={isActive ? 'text-white' : 'text-pink-600'}>
+                <span className={isActive ? 'text-[#121216]' : 'text-[#d4af37]'}>
                   {iconMap[cat.icon] || <Sparkles className="w-3.5 h-3.5" />}
                 </span>
                 <span>{cat.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-pink-200 text-pink-800'
+                  className={`text-[10px] px-1.5 py-0.5 font-mono ${
+                    isActive ? 'bg-[#121216]/20 text-[#121216]' : 'bg-white/[0.06] text-[#8a8474]'
                   }`}
                 >
                   {count}

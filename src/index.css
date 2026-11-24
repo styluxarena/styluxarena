@@ -1,103 +1,234 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #121216;
+    color: #e4e1e7;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #fff0f5;
-    color: #1e1b1d;
   }
 }
 
-/* Chrome / Liquid 3D Silver Metallic Gradient */
-.chrome-text {
-  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 30%, #94a3b8 65%, #ffffff 85%, #64748b 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 8px rgba(255, 45, 135, 0.45));
+/* Typography Utility Classes */
+.font-headline {
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
-.chrome-badge {
-  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 50%, #94a3b8 100%);
-  color: #0f172a;
+.font-body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-/* Glam Hot Pink Gradients & Glowing Accents */
-.pink-gradient {
-  background: linear-gradient(135deg, #ff2d87 0%, #ff559f 50%, #ff1177 100%);
+/* Luxury Matte Gold Interactive Styles (non-metallic) */
+.btn-gold {
+  background-color: #d4af37;
+  color: #121216;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+  border-radius: 0px;
 }
 
-.pink-gradient:hover {
-  background: linear-gradient(135deg, #ff1177 0%, #ff3b91 50%, #e60067 100%);
+.btn-gold:hover {
+  background-color: #e5c158;
 }
 
-.pink-glow {
-  box-shadow: 0 0 25px rgba(255, 45, 135, 0.5), inset 0 0 15px rgba(255, 45, 135, 0.2);
+.btn-ghost-gold {
+  background-color: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4e1e7;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+  border-radius: 0px;
 }
 
-.pink-glow-sm {
-  box-shadow: 0 0 12px rgba(255, 45, 135, 0.35);
+.btn-ghost-gold:hover {
+  border-color: #d4af37;
+  color: #d4af37;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Double-Outline Glam Button from reference image */
-.glam-double-btn {
-  position: relative;
-  background: rgba(255, 45, 135, 0.35);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 0 18px rgba(255, 45, 135, 0.6), inset 0 0 12px rgba(255, 45, 135, 0.4);
-  backdrop-filter: blur(8px);
-  transition: all 0.3s ease;
+/* Architectural Hairline Micro-Borders */
+.hairline-border {
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.glam-double-btn::before {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  border: 1px solid rgba(255, 182, 217, 0.8);
-  pointer-events: none;
-  border-radius: inherit;
+.hairline-border-gold {
+  border: 1px solid rgba(212, 175, 55, 0.35);
 }
 
-.glam-double-btn:hover {
-  background: rgba(255, 45, 135, 0.65);
-  box-shadow: 0 0 28px rgba(255, 45, 135, 0.8), inset 0 0 16px rgba(255, 45, 135, 0.6);
-  transform: translateY(-2px) scale(1.02);
+/* ==========================================================================
+   Comprehensive Glassmorphism Design System Classes
+   ========================================================================== */
+
+/* Standard Elevated Glass Panel (Drawers, Dialogs, Floating Bars) */
+.glass-panel {
+  background: rgba(20, 20, 26, 0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.08);
 }
 
-/* Tufted Diamond Background Pattern */
-.tufted-pink-bg {
-  background-color: #ff3388;
-  background-image: 
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
-    radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
-    linear-gradient(135deg, rgba(255, 20, 147, 0.9) 0%, rgba(255, 105, 180, 0.95) 50%, rgba(219, 39, 119, 0.9) 100%);
-  background-size: 40px 40px, 40px 40px, 100% 100%;
+/* High-Elevation Glass Panel (Modals, Center Popovers) */
+.glass-panel-elevated {
+  background: rgba(23, 23, 30, 0.85);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 1px 1px rgba(212, 175, 55, 0.12);
 }
 
-/* Torn Polaroid Card Effect */
-.polaroid-torn-card {
-  background: #ffffff;
-  padding: 8px 8px 12px 8px;
-  box-shadow: 0 15px 35px -5px rgba(255, 20, 147, 0.3), 0 5px 15px rgba(0, 0, 0, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+/* Interactive Floating Glass Card (Lookbook Product Cards, Roster, Departments) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Custom Hot Pink Scrollbar */
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.065);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.45), 0 0 24px -2px rgba(212, 175, 55, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   Liquid Neomorphic Glass Design System
+   ========================================================================== */
+
+/* Liquid Neomorphic Glass Bento Tile */
+.liquid-glass-bento {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.055) 0%, rgba(20, 20, 26, 0.72) 45%, rgba(14, 14, 18, 0.88) 100%);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 
+    14px 18px 40px -10px rgba(0, 0, 0, 0.75),
+    -8px -8px 24px 0 rgba(255, 255, 255, 0.025),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.55);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass-bento:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0%, rgba(24, 24, 32, 0.78) 45%, rgba(18, 18, 24, 0.92) 100%);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 
+    20px 28px 56px -12px rgba(0, 0, 0, 0.88),
+    -10px -10px 28px 0 rgba(255, 255, 255, 0.045),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 0.38),
+    inset 1px 0 1px 0 rgba(212, 175, 55, 0.22),
+    inset 0 0 24px 0 rgba(212, 175, 55, 0.08);
+}
+
+.liquid-glass-bento:active {
+  box-shadow: 
+    inset 4px 6px 14px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 8px rgba(255, 255, 255, 0.04),
+    0 4px 16px rgba(0, 0, 0, 0.4);
+  transform: scale(0.995);
+}
+
+/* Liquid Neomorphic Glass Supporting Panel */
+.liquid-glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0%, rgba(20, 20, 26, 0.82) 50%, rgba(14, 14, 18, 0.92) 100%);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 
+    16px 22px 48px -12px rgba(0, 0, 0, 0.8),
+    -8px -8px 24px 0 rgba(255, 255, 255, 0.02),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Tactile Liquid Neomorphic Glass Controls */
+.liquid-glass-control {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(20, 20, 26, 0.85) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 
+    4px 6px 14px -2px rgba(0, 0, 0, 0.7),
+    -3px -3px 10px 0 rgba(255, 255, 255, 0.03),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.32);
+  transition: all 0.25s ease;
+}
+
+.liquid-glass-control:hover {
+  border-color: rgba(212, 175, 55, 0.6);
+  color: #d4af37;
+  box-shadow: 
+    6px 8px 18px -2px rgba(0, 0, 0, 0.8),
+    -4px -4px 12px 0 rgba(255, 255, 255, 0.05),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.45),
+    inset 0 0 12px rgba(212, 175, 55, 0.15);
+}
+
+.liquid-glass-control:active {
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.9),
+    inset -1px -1px 4px rgba(255, 255, 255, 0.05);
+  transform: scale(0.95);
+}
+
+/* Form Input with Glass Depth */
+.glass-input {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e4e1e7;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-input:focus {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: #d4af37;
+  outline: none;
+  box-shadow: 0 0 16px -2px rgba(212, 175, 55, 0.25);
+}
+
+/* Frosted Interactive Badge or Pill */
+.glass-pill {
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: all 0.25s ease;
+}
+
+.glass-pill:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+/* Luxury Dark Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #ffe6f0;
+  background: #0e0e12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ff66aa;
-  border-radius: 9999px;
+  background: #2a292e;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff2d87;
+  background: #d4af37;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -108,21 +239,240 @@
   scrollbar-width: none;
 }
 
-/* Sparkle Floating Animation */
-@keyframes sparkle-float {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0.8; }
-  50% { transform: translateY(-8px) scale(1.15) rotate(15deg); opacity: 1; }
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.animate-sparkle {
-  animation: sparkle-float 3s ease-in-out infinite;
+/* ==========================================================================
+   Light Mode Theme Calibration (Liquid Neomorphic Glass System)
+   ========================================================================== */
+
+html.light,
+html.light body {
+  background-color: #f7f6f2;
+  color: #17161a;
 }
 
-@keyframes pink-pulse {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.05); }
+html.light ::-webkit-scrollbar-track {
+  background: #eeebe3;
 }
 
-.animate-pink-glow {
-  animation: pink-pulse 4s ease-in-out infinite;
+html.light ::-webkit-scrollbar-thumb {
+  background: #d0c8b8;
+}
+
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+}
+
+/* Liquid Neomorphic Glass Bento in Light Mode */
+.light .liquid-glass-bento,
+html.light .liquid-glass-bento {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 247, 243, 0.88) 50%, rgba(240, 238, 232, 0.96) 100%);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 
+    12px 16px 36px -8px rgba(0, 0, 0, 0.08),
+    -6px -6px 18px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+.light .liquid-glass-bento:hover,
+html.light .liquid-glass-bento:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(252, 251, 248, 0.92) 50%, rgba(245, 243, 237, 0.98) 100%);
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow: 
+    16px 22px 48px -10px rgba(0, 0, 0, 0.12),
+    -8px -8px 24px 0 rgba(255, 255, 255, 1),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 1),
+    inset 0 0 20px 0 rgba(212, 175, 55, 0.08);
+}
+
+.light .liquid-glass-bento:active,
+html.light .liquid-glass-bento:active {
+  box-shadow: 
+    inset 3px 4px 10px rgba(0, 0, 0, 0.12),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.8),
+    0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Liquid Neomorphic Glass Panel in Light Mode */
+.light .liquid-glass-panel,
+html.light .liquid-glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 248, 244, 0.92) 50%, rgba(242, 240, 234, 0.98) 100%);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 
+    16px 20px 44px -10px rgba(0, 0, 0, 0.08),
+    -8px -8px 24px 0 rgba(255, 255, 255, 0.85),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px 0 rgba(0, 0, 0, 0.03);
+}
+
+/* Liquid Neomorphic Glass Control in Light Mode */
+.light .liquid-glass-control,
+html.light .liquid-glass-control {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 242, 236, 0.9) 100%);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #17161a;
+  box-shadow: 
+    4px 5px 12px -2px rgba(0, 0, 0, 0.06),
+    -3px -3px 8px 0 rgba(255, 255, 255, 0.9),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 1);
+}
+
+.light .liquid-glass-control:hover,
+html.light .liquid-glass-control:hover {
+  border-color: rgba(212, 175, 55, 0.6);
+  color: #997b25;
+  box-shadow: 
+    6px 8px 16px -2px rgba(0, 0, 0, 0.1),
+    -4px -4px 10px 0 rgba(255, 255, 255, 1),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 0 12px rgba(212, 175, 55, 0.12);
+}
+
+.light .liquid-glass-control:active,
+html.light .liquid-glass-control:active {
+  box-shadow: 
+    inset 2px 3px 6px rgba(0, 0, 0, 0.14),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.9);
+}
+
+/* Glass Panels in Light Mode */
+.light .glass-panel,
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.light .glass-panel-elevated,
+html.light .glass-panel-elevated {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.15), 0 0 1px 1px rgba(212, 175, 55, 0.15);
+}
+
+.light .glass-card,
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.06);
+}
+
+.light .glass-card:hover,
+html.light .glass-card:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.09), 0 0 20px -2px rgba(212, 175, 55, 0.1);
+}
+
+.light .glass-input,
+html.light .glass-input {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(0, 0, 0, 0.14);
+  color: #17161a;
+}
+
+.light .glass-pill,
+html.light .glass-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #17161a;
+}
+
+.light .btn-ghost-gold,
+html.light .btn-ghost-gold {
+  background-color: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #17161a;
+}
+
+/* Contrast Calibration Overrides for Light Mode */
+.light .text-\[\#FAF7F2\],
+html.light .text-\[\#FAF7F2\] {
+  color: #121216 !important;
+}
+
+.light .text-\[\#d0c5af\],
+html.light .text-\[\#d0c5af\] {
+  color: #3b372f !important;
+}
+
+.light .text-\[\#8a8474\],
+html.light .text-\[\#8a8474\] {
+  color: #696355 !important;
+}
+
+.light .text-\[\#e4e1e7\],
+html.light .text-\[\#e4e1e7\] {
+  color: #17161a !important;
+}
+
+.light .border-white\/10,
+html.light .border-white\/10,
+.light .border-white\/5,
+html.light .border-white\/5,
+.light .border-white\/15,
+html.light .border-white\/15,
+.light .border-white\/20,
+html.light .border-white\/20 {
+  border-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+.light .bg-\[\#121216\],
+html.light .bg-\[\#121216\] {
+  background-color: #f7f6f2 !important;
+}
+
+.light .bg-\[\#0e0e12\],
+html.light .bg-\[\#0e0e12\] {
+  background-color: #eeebe3 !important;
+}
+
+.light .bg-\[\#141418\],
+html.light .bg-\[\#141418\] {
+  background-color: #ffffff !important;
+}
+
+.light .bg-\[\#18181f\],
+html.light .bg-\[\#18181f\] {
+  background-color: #faf9f6 !important;
+}
+
+/* Navigation Bar Specific High-Contrast Calibration in Light Mode */
+html.light header,
+.light header {
+  background-color: rgba(247, 246, 242, 0.94) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light header nav button,
+.light header nav button {
+  color: #1a191d !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.16em !important;
+}
+
+html.light header nav button:hover,
+.light header nav button:hover {
+  color: #000000 !important;
+}
+
+html.light header nav button[data-active="true"],
+.light header nav button[data-active="true"] {
+  color: #000000 !important;
+  font-weight: 700 !important;
+}
+
+html.light header .font-headline,
+.light header .font-headline {
+  color: #0f0e11 !important;
 }

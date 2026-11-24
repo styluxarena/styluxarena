@@ -1,159 +1,138 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
+import { modalVariants, backdropVariants } from '../utils/motion';
 import {
   X,
   Package,
-  Truck,
   ShoppingBag,
 } from 'lucide-react';
 
 export const OrdersModal: React.FC = () => {
   const { isOrdersOpen, setIsOrdersOpen, orders, formatPrice } = useShop();
 
-  if (!isOrdersOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
-      onClick={() => setIsOrdersOpen(false)}
-      id="orders-modal-overlay"
-    >
-      <div
-        className="relative bg-white border border-pink-200 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl text-slate-900 my-auto max-h-[85vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-        id="orders-modal"
-      >
-        {/* Header */}
-        <div className="p-4 border-b border-pink-100 flex items-center justify-between bg-pink-50/70 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-pink-500 to-rose-600 flex items-center justify-center text-white shadow-md">
-              <Package className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-slate-900 uppercase">
-                My Orders & Delivery Tracking
-              </h2>
-              <p className="text-[10px] text-slate-500">
-                Track live status and view digital receipts
-              </p>
-            </div>
-          </div>
-
-          <button
+    <AnimatePresence>
+      {isOrdersOpen && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
+          id="orders-modal-overlay"
+        >
+          {/* Backdrop Fade */}
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={() => setIsOrdersOpen(false)}
-            className="p-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-400 hover:text-pink-600 border border-pink-200 transition-colors cursor-pointer"
-            id="close-orders-modal-btn"
+            className="fixed inset-0 bg-[#0b0b0e]/80 backdrop-blur-md cursor-pointer"
+          />
+
+          {/* Modal */}
+          <motion.div
+            variants={modalVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative bg-[#141418]/90 backdrop-blur-2xl border border-white/20 max-w-3xl w-full overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-[#FAF7F2] my-auto max-h-[85vh] flex flex-col z-10"
+            onClick={(e) => e.stopPropagation()}
+            id="orders-modal"
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-3.5 flex-1 bg-[#fff8fa]">
-          {orders.length === 0 ? (
-            <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
-              <div className="w-14 h-14 rounded-full bg-pink-100 border border-pink-200 flex items-center justify-center text-pink-500">
-                <ShoppingBag className="w-6 h-6 text-pink-600" />
+            {/* Header */}
+            <div className="p-5 border-b border-white/10 flex items-center justify-between bg-white/[0.02] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 border border-[#d4af37]/40 flex items-center justify-center bg-white/[0.05] backdrop-blur-sm">
+                  <Package className="w-4 h-4 text-[#d4af37]" />
+                </div>
+                <div>
+                  <h2 className="font-headline text-base text-[#FAF7F2] uppercase tracking-wider font-normal">
+                    Order Archives &amp; Delivery Tracking
+                  </h2>
+                  <p className="text-[11px] text-[#a8a192] font-light">
+                    Track consignment status and view digital certificates
+                  </p>
+                </div>
               </div>
-              <h3 className="text-sm font-bold text-slate-900">No orders placed yet</h3>
-              <p className="text-xs text-slate-500 max-w-sm">
-                When you purchase wigs, jewelry, perfumes, or salon services, tracking details will appear here.
-              </p>
-            </div>
-          ) : (
-            orders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white border border-pink-200 rounded-2xl p-4 space-y-3.5 shadow-sm"
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setIsOrdersOpen(false)}
+                className="p-1 text-[#a8a192] hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                id="close-orders-modal-btn"
               >
-                {/* Order Summary Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2.5 border-b border-pink-100 text-xs">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-black text-pink-600 text-sm">
-                        {order.orderNumber}
-                      </span>
-                      <span className="bg-pink-100 text-pink-700 border border-pink-300 text-[10px] uppercase font-extrabold px-2.5 py-0.5 rounded-full">
-                        {order.status}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
-                      Placed on {new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </div>
-                  </div>
+                <X className="w-5 h-5" />
+              </motion.button>
+            </div>
 
-                  <div className="text-left sm:text-right">
-                    <div className="font-black text-slate-900 text-sm">
-                      {formatPrice(order.total)}
-                    </div>
-                    <div className="text-[10px] text-slate-500">
-                      Est. Arrival: {order.estimatedDelivery}
-                    </div>
+            {/* Content */}
+            <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-white/[0.01]">
+              {orders.length === 0 ? (
+                <div className="py-12 flex flex-col items-center justify-center text-center space-y-3">
+                  <div className="w-14 h-14 bg-white/[0.04] border border-white/10 flex items-center justify-center text-[#a8a192]">
+                    <ShoppingBag className="w-6 h-6" />
                   </div>
+                  <h3 className="font-headline text-base text-[#FAF7F2] font-normal">No acquisitions recorded yet</h3>
+                  <p className="text-xs text-[#a8a192] max-w-sm font-light">
+                    When you reserve timepieces, jewelry, or bespoke salon services, your tracking archive will appear here.
+                  </p>
                 </div>
-
-                {/* Tracking Progress Timeline */}
-                <div className="bg-pink-50/70 p-3 rounded-xl border border-pink-200">
-                  <div className="flex items-center justify-between text-[10px] text-slate-600 font-bold uppercase tracking-wider mb-2">
-                    <span>Order Placed</span>
-                    <span>Processing</span>
-                    <span>Shipped</span>
-                    <span>Delivered</span>
-                  </div>
-                  <div className="w-full bg-pink-200 h-2 rounded-full overflow-hidden">
-                    <div
-                      className="bg-gradient-to-r from-pink-500 to-rose-600 h-full rounded-full"
-                      style={{
-                        width:
-                          order.status === 'processing'
-                            ? '35%'
-                            : order.status === 'shipped'
-                            ? '75%'
-                            : order.status === 'delivered'
-                            ? '100%'
-                            : '15%',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Items List */}
-                <div className="space-y-2">
-                  {order.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between text-xs text-slate-700">
-                      <div className="flex items-center gap-2.5 truncate pr-2">
-                        {item.image && (
-                          <img
-                            src={item.image}
-                            alt=""
-                            className="w-8 h-8 rounded-lg object-cover border border-pink-100 shrink-0"
-                          />
-                        )}
-                        <span className="truncate font-semibold">{item.name}</span>
-                        <span className="text-slate-400 font-mono text-[11px]">x{item.quantity}</span>
+              ) : (
+                orders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="bg-white/[0.035] hover:bg-white/[0.06] backdrop-blur-md border border-white/10 p-5 space-y-3 hover:border-[#d4af37]/50 transition-all shadow-sm"
+                  >
+                    {/* Order Meta Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-semibold text-[#FAF7F2] uppercase tracking-wider">
+                          Consignment #{order.orderNumber}
+                        </span>
+                        <span className="text-[10px] bg-white/[0.05] text-[#a8a192] border border-white/10 px-2 py-0.5 font-mono">
+                          {order.createdAt}
+                        </span>
                       </div>
-                      <span className="font-mono font-bold text-slate-900 shrink-0">
-                        {formatPrice(item.unitPrice * item.quantity)}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono font-semibold text-[#d4af37]">
+                          {formatPrice(order.total)}
+                        </span>
+                        <span
+                          className={`text-[10px] px-2.5 py-0.5 uppercase tracking-widest font-semibold ${
+                            order.status === 'delivered'
+                              ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/40'
+                              : 'bg-[#d4af37]/10 text-[#d4af37] border border-[#d4af37]/30'
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                      </div>
                     </div>
-                  ))}
-                </div>
 
-                {/* Shipping & Tracking Number */}
-                <div className="pt-2.5 border-t border-pink-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                  <div className="flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-pink-600" />
-                    <span>Tracking: <strong className="text-slate-900 font-mono font-bold">{order.trackingNumber}</strong></span>
+                    {/* Items */}
+                    <div className="space-y-2">
+                      {order.items.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between text-xs font-light text-[#a8a192]">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[#FAF7F2]">{item.name}</span>
+                            <span>× {item.quantity}</span>
+                          </div>
+                          <span className="font-mono text-[#FAF7F2]">{formatPrice(item.unitPrice * item.quantity)}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between text-[11px] text-[#a8a192]">
+                      <span>Tracking: <strong className="text-[#FAF7F2] font-mono">{order.trackingNumber}</strong></span>
+                      <span>Delivery: <strong className="text-[#d4af37]">{order.estimatedDelivery}</strong></span>
+                    </div>
                   </div>
-                  <div>
-                    Ship to: <span className="text-slate-700 font-medium">{order.shippingAddress.city}, {order.shippingAddress.country}</span>
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
+                ))
+              )}
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 };

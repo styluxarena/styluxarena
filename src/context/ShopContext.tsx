@@ -49,7 +49,7 @@ interface ShopContextType {
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
-  addToCart: (product: Product, quantity?: number, selectedVariants?: Record<string, string>) => void;
+  addToCart: (product: Product, quantity?: number, selectedVariants?: Record<string, string>, customUnitPrice?: number) => void;
   removeFromCart: (cartItemId: string) => void;
   updateCartQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -73,6 +73,8 @@ interface ShopContextType {
   resetFilters: () => void;
 
   // UI Modals & Drawers
+  isSearchOpen: boolean;
+  setIsSearchOpen: (open: boolean) => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   isWishlistOpen: boolean;
@@ -83,6 +85,9 @@ interface ShopContextType {
   setIsOrdersOpen: (open: boolean) => void;
   isBookingOpen: boolean;
   setIsBookingOpen: (open: boolean) => void;
+  bookingDept: 'I' | 'II' | 'III' | null;
+  setBookingDept: (dept: 'I' | 'II' | 'III' | null) => void;
+  openBooking: (dept?: 'I' | 'II' | 'III') => void;
   isGiftCardsOpen: boolean;
   setIsGiftCardsOpen: (open: boolean) => void;
   isPolicyOpen: boolean;
@@ -91,6 +96,11 @@ interface ShopContextType {
   setIsContactOpen: (open: boolean) => void;
   isChatOpen: boolean;
   setIsChatOpen: (open: boolean) => void;
+
+  // View Navigation
+  currentView: 'home' | 'portfolio';
+  setCurrentView: (view: 'home' | 'portfolio') => void;
+  navigateTo: (view: 'home' | 'portfolio', sectionId?: string) => void;
 
   // Bookings & Appointments
   appointments: BookingAppointment[];
@@ -113,6 +123,13 @@ interface ShopContextType {
   toasts: ToastMessage[];
   addToast: (toast: Omit<ToastMessage, 'id'>) => void;
   removeToast: (id: string) => void;
+
+  // Theme Management
+  theme: 'dark' | 'light';
+  setTheme: (theme: 'dark' | 'light') => void;
+  toggleTheme: () => void;
+  hasManualThemeOverride: boolean;
+  resetToSystemTheme: () => void;
 }
 
 const ShopContext = createContext<ShopContextType | undefined>(undefined);
@@ -123,6 +140,8 @@ const STORAGE_KEYS = {
   ORDERS: 'stylux_orders_v1',
   CURRENCY: 'stylux_currency_v1',
   USER: 'stylux_user_v1',
+  THEME: 'stylux_theme_v1',
+  THEME_OVERRIDE: 'stylux_theme_override_v1',
 };
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -440,15 +459,159 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Modals state
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  const [bookingDept, setBookingDept] = useState<'I' | 'II' | 'III' | null>(null);
+
+  const openBooking = (dept?: 'I' | 'II' | 'III') => {
+    if (dept) setBookingDept(dept);
+    setIsBookingOpen(true);
+  };
   const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
+
+  // View Navigation (Home vs. Portfolio)
+  const [currentView, setCurrentView] = useState<'home' | 'portfolio'>(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#portfolio')) {
+      return 'portfolio';
+    }
+    return 'home';
+  });
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash.startsWith('#portfolio')) {
+        setCurrentView('portfolio');
+      } else {
+        setCurrentView('home');
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const navigateTo = (view: 'home' | 'portfolio', sectionId?: string) => {
+    if (view === 'portfolio') {
+      setCurrentView('portfolio');
+      window.location.hash = 'portfolio';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setCurrentView('home');
+      if (sectionId) {
+        window.location.hash = sectionId;
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+      } else {
+        window.location.hash = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  };
+
+  // Browser-aware Theme State
+  const [theme, setThemeState] = useState<'dark' | 'light'>(() => {
+    if (typeof window === 'undefined') return 'dark';
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) as 'dark' | 'light' | null;
+      const hasOverride = localStorage.getItem(STORAGE_KEYS.THEME_OVERRIDE) === 'true';
+      if (saved && hasOverride && (saved === 'dark' || saved === 'light')) {
+        return saved;
+      }
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  const [hasManualThemeOverride, setHasManualThemeOverride] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem(STORAGE_KEYS.THEME_OVERRIDE) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  // Dynamic system preference change listener
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      try {
+        const isOverridden = localStorage.getItem(STORAGE_KEYS.THEME_OVERRIDE) === 'true';
+        if (!isOverridden) {
+          setThemeState(e.matches ? 'dark' : 'light');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleSystemThemeChange);
+      return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
+    } else {
+      // Legacy Safari fallback
+      mediaQuery.addListener(handleSystemThemeChange);
+      return () => mediaQuery.removeListener(handleSystemThemeChange);
+    }
+  }, []);
+
+  // Synchronize documentElement class and colorScheme for smooth GPU-composited styling
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.classList.remove('dark', 'light');
+    root.classList.add(theme);
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+    if (document.body) {
+      document.body.classList.remove('dark', 'light');
+      document.body.classList.add(theme);
+    }
+  }, [theme]);
+
+  const setTheme = (newTheme: 'dark' | 'light') => {
+    setThemeState(newTheme);
+    setHasManualThemeOverride(true);
+    try {
+      localStorage.setItem(STORAGE_KEYS.THEME, newTheme);
+      localStorage.setItem(STORAGE_KEYS.THEME_OVERRIDE, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+  };
+
+  const resetToSystemTheme = () => {
+    try {
+      localStorage.removeItem(STORAGE_KEYS.THEME);
+      localStorage.removeItem(STORAGE_KEYS.THEME_OVERRIDE);
+    } catch {
+      // Ignore
+    }
+    setHasManualThemeOverride(false);
+    const systemMatches =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    setThemeState(systemMatches ? 'dark' : 'light');
+  };
 
   // Appointments
   const [appointments, setAppointments] = useState<BookingAppointment[]>(() => {
@@ -563,7 +726,12 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Cart operations
-  const addToCart = (product: Product, quantity = 1, selectedVariants: Record<string, string> = {}) => {
+  const addToCart = (
+    product: Product,
+    quantity = 1,
+    selectedVariants: Record<string, string> = {},
+    customUnitPrice?: number
+  ) => {
     // Fill default variants if not provided
     const resolvedVariants = { ...selectedVariants };
     if (product.variants) {
@@ -580,12 +748,15 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       .join('|');
 
     const cartItemId = `${product.id}__${variantKey}`;
+    const effectiveUnitPrice = customUnitPrice !== undefined ? customUnitPrice : product.price;
 
     setCart((prev) => {
       const existing = prev.find((item) => item.id === cartItemId);
       if (existing) {
         return prev.map((item) =>
-          item.id === cartItemId ? { ...item, quantity: item.quantity + quantity } : item
+          item.id === cartItemId
+            ? { ...item, quantity: item.quantity + quantity, unitPrice: effectiveUnitPrice }
+            : item
         );
       } else {
         return [
@@ -596,7 +767,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             product,
             quantity,
             selectedVariants: resolvedVariants,
-            unitPrice: product.price,
+            unitPrice: effectiveUnitPrice,
           },
         ];
       }
@@ -666,15 +837,15 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Coupons
   const applyCoupon = (code: string) => {
     const cleanCode = code.trim().toUpperCase();
+    if (cleanCode === 'GLOW10' || cleanCode === 'WELCOME10') {
+      setAppliedCoupon({ code: 'GLOW10', discountPercent: 10 });
+      addToast({ title: 'Code GLOW10 Applied! 💖', message: '10% discount applied to your order.', type: 'success' });
+      return { success: true, message: '10% discount applied successfully!' };
+    }
     if (cleanCode === 'STYLUX15' || cleanCode === 'LUXE15' || cleanCode === 'WELCOME15') {
       setAppliedCoupon({ code: 'WELCOME15', discountPercent: 15 });
       addToast({ title: 'Welcome 15% Promo Applied!', message: '15% off new customer discount applied to your cart.', type: 'success' });
       return { success: true, message: '15% welcome discount applied successfully!' };
-    }
-    if (cleanCode === 'WELCOME10') {
-      setAppliedCoupon({ code: 'WELCOME10', discountPercent: 10 });
-      addToast({ title: 'Welcome Discount!', message: '10% off new customer discount applied.', type: 'success' });
-      return { success: true, message: '10% discount applied!' };
     }
     if (cleanCode === 'FREESHIP') {
       setAppliedCoupon({ code: 'FREESHIP', freeShipping: true });
@@ -686,7 +857,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       addToast({ title: 'VIP $50 Voucher!', message: '$50 instant savings applied.', type: 'success' });
       return { success: true, message: '$50 discount applied!' };
     }
-    return { success: false, message: 'Invalid promo code. Try STYLUX15, WELCOME10, or FLASH50' };
+    return { success: false, message: 'Invalid promo code. Try GLOW10, STYLUX15, or FLASH50' };
   };
 
   const removeCoupon = () => {
@@ -794,6 +965,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setSearchQuery,
         filteredProducts,
         resetFilters,
+        isSearchOpen,
+        setIsSearchOpen,
         isCartOpen,
         setIsCartOpen,
         isWishlistOpen,
@@ -804,6 +977,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsOrdersOpen,
         isBookingOpen,
         setIsBookingOpen,
+        bookingDept,
+        setBookingDept,
+        openBooking,
         isGiftCardsOpen,
         setIsGiftCardsOpen,
         isPolicyOpen,
@@ -812,6 +988,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsContactOpen,
         isChatOpen,
         setIsChatOpen,
+        currentView,
+        setCurrentView,
+        navigateTo,
         appointments,
         bookAppointment,
         giftCards,
@@ -824,6 +1003,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         toasts,
         addToast,
         removeToast,
+        theme,
+        setTheme,
+        toggleTheme,
+        hasManualThemeOverride,
+        resetToSystemTheme,
       }}
     >
       {children}

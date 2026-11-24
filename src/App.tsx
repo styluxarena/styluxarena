@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { ShopProvider, useShop } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
-import { WelcomeBanner } from './components/WelcomeBanner';
-import { CategoryBar } from './components/CategoryBar';
-import { HeroBanner } from './components/HeroBanner';
-import { FilterControls } from './components/FilterControls';
-import { ProductCard } from './components/ProductCard';
+import { HeroCarousel } from './components/HeroCarousel';
+import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
+import { PortfolioPage } from './components/PortfolioPage';
+import { StackedCategoryCollections } from './components/StackedCategoryCollections';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
@@ -16,88 +16,131 @@ import { BookingModal } from './components/BookingModal';
 import { GiftCardsModal } from './components/GiftCardsModal';
 import { PolicyModal } from './components/PolicyModal';
 import { ContactModal } from './components/ContactModal';
-import { LiveChatWidget } from './components/LiveChatWidget';
+import { WhatsAppChatButton } from './components/WhatsAppChatButton';
 import { ToastContainer } from './components/ToastContainer';
+import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
-import {
-  Sparkles,
-  ShoppingBag,
-  RotateCcw,
-  Search,
-  Gem,
-  Shirt,
-  Flame,
-  Droplets,
-  Scissors,
-} from 'lucide-react';
+import { pageVariants } from './utils/motion';
 
-const MainCatalog: React.FC = () => {
-  const { filteredProducts, filters, resetFilters, setCategory } = useShop();
+const ScrollProgressBar: React.FC = () => {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   return (
-    <main className="min-h-screen bg-[#fff8fa] text-slate-900 pb-16">
-      <WelcomeBanner />
-      <HeroBanner />
-      <CategoryBar />
-      <FilterControls />
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#997B25] via-[#d4af37] to-[#e5c158] origin-left z-50 pointer-events-none"
+    />
+  );
+};
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        
-        {/* Product Grid (Responsive: 2 cols mobile, 3 sm, 4 md, 5 lg, 6 xl) */}
-        {filteredProducts.length === 0 ? (
-          <div className="bg-white border border-pink-200 rounded-2xl p-8 text-center space-y-3 max-w-md mx-auto my-12 shadow-md">
-            <div className="w-12 h-12 rounded-full bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-500 mx-auto">
-              <Search className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900 font-serif-lux">No items match your filter</h3>
-              <p className="text-xs text-slate-500">
-                Try clearing search terms or adjusting the price range to explore our catalog.
-              </p>
-            </div>
-            <button
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 bg-pink-600 hover:bg-pink-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer shadow-md"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Filters</span>
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-            {filteredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
+const MainContent: React.FC = () => {
+  const { currentView } = useShop();
 
+  // Clean scroll restoration on view changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [currentView]);
+
+  return (
+    <AnimatePresence mode="wait">
+      {currentView === 'portfolio' ? (
+        <motion.main
+          key="portfolio-view"
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="w-full will-change-transform"
+        >
+          <PortfolioPage />
+        </motion.main>
+      ) : (
+        <motion.main
+          key="home-view"
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="w-full will-change-transform"
+        >
+          <HeroCarousel />
+          <PortfolioPreviewSection />
+          <StackedCategoryCollections />
+        </motion.main>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const AppShell: React.FC = () => {
+  const { theme } = useShop();
+
+  return (
+    <div
+      className={`min-h-screen ${
+        theme === 'light' ? 'bg-[#f7f6f2] text-[#17161a]' : 'bg-[#121216] text-[#e4e1e7]'
+      } font-body antialiased selection:bg-[#d4af37]/20 selection:text-[#d4af37] relative transition-colors duration-300`}
+    >
+      {/* Subtle Ambient Light Gradients for Glassmorphism Refraction */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+        <div
+          className={`absolute -top-32 left-1/4 w-[650px] h-[650px] ${
+            theme === 'light' ? 'bg-[#d4af37]/12' : 'bg-[#d4af37]/8'
+          } rounded-full blur-[140px]`}
+        />
+        <div
+          className={`absolute top-1/3 -right-32 w-[550px] h-[550px] ${
+            theme === 'light' ? 'bg-[#e5c158]/10' : 'bg-[#e5c158]/5'
+          } rounded-full blur-[160px]`}
+        />
+        <div
+          className={`absolute bottom-1/3 -left-32 w-[600px] h-[600px] ${
+            theme === 'light' ? 'bg-[#d4af37]/8' : 'bg-white/[0.025]'
+          } rounded-full blur-[160px]`}
+        />
+        <div
+          className={`absolute bottom-10 right-1/4 w-[500px] h-[500px] ${
+            theme === 'light' ? 'bg-[#d4af37]/10' : 'bg-[#d4af37]/5'
+          } rounded-full blur-[150px]`}
+        />
       </div>
-    </main>
+
+      <ScrollProgressBar />
+      <Navbar />
+
+      <MainContent />
+
+      <Footer />
+
+      {/* Overlays, Drawers & Modals */}
+      <SearchModal />
+      <ProductDetailModal />
+      <CartDrawer />
+      <WishlistDrawer />
+      <CheckoutModal />
+      <OrdersModal />
+      <AuthModal />
+      <BookingModal />
+      <GiftCardsModal />
+      <PolicyModal />
+      <ContactModal />
+      <WhatsAppChatButton />
+      <ToastContainer />
+    </div>
   );
 };
 
 export default function App() {
   return (
-    <ShopProvider>
-      <div className="min-h-screen bg-[#fff8fa] text-slate-900 font-sans antialiased selection:bg-pink-500 selection:text-white">
-        <Navbar />
-        <MainCatalog />
-        <Footer />
-
-        {/* Overlays, Drawers & Modals */}
-        <ProductDetailModal />
-        <CartDrawer />
-        <WishlistDrawer />
-        <CheckoutModal />
-        <OrdersModal />
-        <AuthModal />
-        <BookingModal />
-        <GiftCardsModal />
-        <PolicyModal />
-        <ContactModal />
-        <LiveChatWidget />
-        <ToastContainer />
-      </div>
-    </ShopProvider>
+    <MotionConfig reducedMotion="user">
+      <ShopProvider>
+        <AppShell />
+      </ShopProvider>
+    </MotionConfig>
   );
 }
