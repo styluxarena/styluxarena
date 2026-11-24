@@ -11,8 +11,8 @@ export const CATEGORIES_META: { id: ProductCategory; label: string; icon: string
 ];
 
 export const CURRENCIES = [
-  { code: 'USD', symbol: '$', rate: 1, name: 'US Dollar (USD)' },
   { code: 'NGN', symbol: '₦', rate: 1550, name: 'Nigerian Naira (NGN)' },
+  { code: 'USD', symbol: '$', rate: 1, name: 'US Dollar (USD)' },
   { code: 'EUR', symbol: '€', rate: 0.92, name: 'Euro (EUR)' },
   { code: 'GBP', symbol: '£', rate: 0.79, name: 'British Pound (GBP)' },
 ];

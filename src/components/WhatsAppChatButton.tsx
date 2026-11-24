@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { springPhysics } from '../utils/motion';
 import { useShop } from '../context/ShopContext';
 
-const WHATSAPP_NUMBER = '2349163034346';
+const WHATSAPP_NUMBER = '2347030343722';
 const PREFILLED_MESSAGE = "Hello Stylux Arena! I’d like to inquire about your services and availability.";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(PREFILLED_MESSAGE)}`;
 
@@ -55,7 +55,7 @@ export const WhatsAppChatButton: React.FC = () => {
   return (
     <aside
       aria-label="Direct WhatsApp Concierge"
-      className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 select-none pointer-events-auto"
+      className="hidden md:block fixed bottom-6 right-6 z-40 select-none pointer-events-auto"
     >
       <motion.div
         initial={{ opacity: 0, scale: 0.85, y: 16 }}

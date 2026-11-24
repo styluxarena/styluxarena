@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from 'framer-motion';
 import { ShopProvider, useShop } from './context/ShopContext';
 import { Navbar } from './components/Navbar';
-import { HeroCarousel } from './components/HeroCarousel';
-import { PortfolioPreviewSection } from './components/PortfolioPreviewSection';
+import { SanctuaryHome } from './components/SanctuaryHome';
 import { PortfolioPage } from './components/PortfolioPage';
-import { StackedCategoryCollections } from './components/StackedCategoryCollections';
+import { AdminPage } from './components/AdminPage';
+import { CategoryPage } from './components/CategoryPage';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
@@ -17,6 +17,7 @@ import { GiftCardsModal } from './components/GiftCardsModal';
 import { PolicyModal } from './components/PolicyModal';
 import { ContactModal } from './components/ContactModal';
 import { WhatsAppChatButton } from './components/WhatsAppChatButton';
+import { MobileBottomDock } from './components/MobileBottomDock';
 import { ToastContainer } from './components/ToastContainer';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
@@ -48,7 +49,29 @@ const MainContent: React.FC = () => {
 
   return (
     <AnimatePresence mode="wait">
-      {currentView === 'portfolio' ? (
+      {currentView === 'admin' ? (
+        <motion.main
+          key="admin-view"
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="w-full will-change-transform"
+        >
+          <AdminPage />
+        </motion.main>
+      ) : currentView === 'category' ? (
+        <motion.main
+          key="category-view"
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="w-full will-change-transform"
+        >
+          <CategoryPage />
+        </motion.main>
+      ) : currentView === 'portfolio' ? (
         <motion.main
           key="portfolio-view"
           variants={pageVariants}
@@ -68,9 +91,7 @@ const MainContent: React.FC = () => {
           exit="exit"
           className="w-full will-change-transform"
         >
-          <HeroCarousel />
-          <PortfolioPreviewSection />
-          <StackedCategoryCollections />
+          <SanctuaryHome />
         </motion.main>
       )}
     </AnimatePresence>
@@ -83,29 +104,29 @@ const AppShell: React.FC = () => {
   return (
     <div
       className={`min-h-screen ${
-        theme === 'light' ? 'bg-[#f7f6f2] text-[#17161a]' : 'bg-[#121216] text-[#e4e1e7]'
-      } font-body antialiased selection:bg-[#d4af37]/20 selection:text-[#d4af37] relative transition-colors duration-300`}
+        theme === 'light' ? 'bg-[#f5f4f0] text-[#17161a]' : 'bg-[#0c0c10] text-[#e4e1e7]'
+      } font-body antialiased selection:bg-[#d4af37]/25 selection:text-[#d4af37] relative transition-colors duration-300`}
     >
-      {/* Subtle Ambient Light Gradients for Glassmorphism Refraction */}
+      {/* Subtle Ambient Brand Teal & Gold Light Gradients for Liquid Glass Refraction */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
         <div
           className={`absolute -top-32 left-1/4 w-[650px] h-[650px] ${
-            theme === 'light' ? 'bg-[#d4af37]/12' : 'bg-[#d4af37]/8'
-          } rounded-full blur-[140px]`}
+            theme === 'light' ? 'bg-[#d4af37]/14' : 'bg-[#d4af37]/10'
+          } rounded-full blur-[150px]`}
         />
         <div
-          className={`absolute top-1/3 -right-32 w-[550px] h-[550px] ${
-            theme === 'light' ? 'bg-[#e5c158]/10' : 'bg-[#e5c158]/5'
+          className={`absolute top-1/3 -right-32 w-[600px] h-[600px] ${
+            theme === 'light' ? 'bg-[#026e73]/10' : 'bg-[#026e73]/12'
           } rounded-full blur-[160px]`}
         />
         <div
           className={`absolute bottom-1/3 -left-32 w-[600px] h-[600px] ${
-            theme === 'light' ? 'bg-[#d4af37]/8' : 'bg-white/[0.025]'
+            theme === 'light' ? 'bg-[#026e73]/8' : 'bg-[#026e73]/8'
           } rounded-full blur-[160px]`}
         />
         <div
-          className={`absolute bottom-10 right-1/4 w-[500px] h-[500px] ${
-            theme === 'light' ? 'bg-[#d4af37]/10' : 'bg-[#d4af37]/5'
+          className={`absolute bottom-10 right-1/4 w-[520px] h-[520px] ${
+            theme === 'light' ? 'bg-[#d4af37]/12' : 'bg-[#d4af37]/8'
           } rounded-full blur-[150px]`}
         />
       </div>
@@ -130,6 +151,7 @@ const AppShell: React.FC = () => {
       <PolicyModal />
       <ContactModal />
       <WhatsAppChatButton />
+      <MobileBottomDock />
       <ToastContainer />
     </div>
   );

@@ -10,10 +10,13 @@ import {
   BeautyService,
   BookingAppointment,
   GiftCard,
+  HeroConfig,
 } from '../types';
 import { PRODUCTS, CURRENCIES } from '../data/products';
+import { DEFAULT_HERO_CONFIG, ROOT_ADMIN_EMAIL } from '../data/heroDefaults';
 import {
   auth,
+  db,
   googleProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
@@ -21,6 +24,9 @@ import {
   updateProfile,
   signOut as firebaseSignOut,
   onAuthStateChanged,
+  doc,
+  setDoc,
+  onSnapshot,
 } from '../lib/firebase';
 
 export interface ToastMessage {
@@ -98,9 +104,26 @@ interface ShopContextType {
   setIsChatOpen: (open: boolean) => void;
 
   // View Navigation
-  currentView: 'home' | 'portfolio';
-  setCurrentView: (view: 'home' | 'portfolio') => void;
-  navigateTo: (view: 'home' | 'portfolio', sectionId?: string) => void;
+  currentView: 'home' | 'portfolio' | 'admin' | 'category';
+  setCurrentView: (view: 'home' | 'portfolio' | 'admin' | 'category') => void;
+  navigateTo: (view: 'home' | 'portfolio' | 'admin' | 'category', sectionId?: string) => void;
+  activeSanctuaryTab: 'salon' | 'boutique';
+  setActiveSanctuaryTab: (tab: 'salon' | 'boutique') => void;
+  activeCategoryPage: ProductCategory;
+  openCategoryPage: (category: ProductCategory) => void;
+
+  // Admin & Dynamic Site Configuration
+  heroConfig: HeroConfig;
+  updateHeroConfig: (next: HeroConfig) => Promise<{ cloudSynced: boolean; error?: string }>;
+  resetHeroConfig: () => Promise<{ cloudSynced: boolean; error?: string }>;
+  saveProductsCatalog: (nextProducts: Product[]) => Promise<{ cloudSynced: boolean; error?: string }>;
+  resetProductsCatalog: () => Promise<{ cloudSynced: boolean; error?: string }>;
+  adminEmails: string[];
+  isAdmin: boolean;
+  cloudStatus: 'connected' | 'local';
+  addAdminEmail: (email: string) => Promise<{ cloudSynced: boolean; error?: string }>;
+  removeAdminEmail: (email: string) => Promise<{ cloudSynced: boolean; error?: string }>;
+  loginAdminWithGoogle: () => Promise<{ success: boolean; error?: string }>;
 
   // Bookings & Appointments
   appointments: BookingAppointment[];
@@ -138,30 +161,54 @@ const STORAGE_KEYS = {
   CART: 'stylux_cart_v1',
   WISHLIST: 'stylux_wishlist_v1',
   ORDERS: 'stylux_orders_v1',
-  CURRENCY: 'stylux_currency_v1',
+  CURRENCY: 'stylux_currency_v2',
   USER: 'stylux_user_v1',
   THEME: 'stylux_theme_v1',
   THEME_OVERRIDE: 'stylux_theme_override_v1',
+  HERO_CONFIG: 'stylux_hero_config_v1',
+  PRODUCTS_CATALOG: 'stylux_products_v1',
+  ADMIN_EMAILS: 'stylux_admins_v1',
 };
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [products] = useState<Product[]>(PRODUCTS);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-
-  // Currency
-  const [currency, setCurrencyState] = useState<CurrencyCode>(() => {
+  const [products, setProducts] = useState<Product[]>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEYS.CURRENCY);
-      return (saved as CurrencyCode) || 'USD';
+      const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS_CATALOG);
+      return saved ? JSON.parse(saved) : PRODUCTS;
     } catch {
-      return 'USD';
+      return PRODUCTS;
     }
   });
 
-  const setCurrency = (code: CurrencyCode) => {
-    setCurrencyState(code);
+  const [heroConfig, setHeroConfig] = useState<HeroConfig>(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.CURRENCY, code);
+      const saved = localStorage.getItem(STORAGE_KEYS.HERO_CONFIG);
+      return saved ? JSON.parse(saved) : DEFAULT_HERO_CONFIG;
+    } catch {
+      return DEFAULT_HERO_CONFIG;
+    }
+  });
+
+  const [adminEmails, setAdminEmails] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAILS);
+      const parsed: string[] = saved ? JSON.parse(saved) : [ROOT_ADMIN_EMAIL];
+      return parsed.includes(ROOT_ADMIN_EMAIL) ? parsed : [ROOT_ADMIN_EMAIL, ...parsed];
+    } catch {
+      return [ROOT_ADMIN_EMAIL];
+    }
+  });
+
+  const [cloudStatus, setCloudStatus] = useState<'connected' | 'local'>('local');
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+
+  // Currency (Strictly Nigerian Naira - NGN throughout the app)
+  const [currency] = useState<CurrencyCode>('NGN');
+
+  const setCurrency = (_code: CurrencyCode) => {
+    // Currency is locked to NGN across the platform
+    try {
+      localStorage.setItem(STORAGE_KEYS.CURRENCY, 'NGN');
     } catch {}
   };
 
@@ -231,8 +278,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (firebaseUser) {
         const profile: UserProfile = {
           id: firebaseUser.uid,
-          name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'VIP Member',
-          email: firebaseUser.email || 'user@styluxarena.com',
+          name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Member',
+          email: (firebaseUser.email || '').trim().toLowerCase(),
           avatar: firebaseUser.photoURL || `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80`,
           provider: (firebaseUser.providerData[0]?.providerId.replace('.com', '') as 'google' | 'email') || 'google',
           memberTier: 'Gold VIP',
@@ -243,6 +290,192 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
     return () => unsubscribe();
   }, []);
+
+  // Live Firestore Listeners for Hero & Catalog (publicly readable, no sign-in required)
+  useEffect(() => {
+    let unsubHero: (() => void) | undefined;
+    let unsubCatalog: (() => void) | undefined;
+
+    try {
+      unsubHero = onSnapshot(
+        doc(db, 'siteConfig', 'hero'),
+        (snap) => {
+          setCloudStatus('connected');
+          if (snap.exists()) {
+            const data = snap.data() as HeroConfig;
+            if (data && data.titleLine1) {
+              setHeroConfig(data);
+              try {
+                localStorage.setItem(STORAGE_KEYS.HERO_CONFIG, JSON.stringify(data));
+              } catch {}
+            }
+          }
+        },
+        (err) => {
+          console.debug('Firestore hero listener note:', err.message);
+        }
+      );
+
+      unsubCatalog = onSnapshot(
+        doc(db, 'siteConfig', 'catalog'),
+        (snap) => {
+          setCloudStatus('connected');
+          if (snap.exists()) {
+            const data = snap.data() as { products?: Product[] };
+            if (data && Array.isArray(data.products) && data.products.length > 0) {
+              setProducts(data.products);
+              try {
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, JSON.stringify(data.products));
+              } catch {}
+            }
+          }
+        },
+        (err) => {
+          console.debug('Firestore catalog listener note:', err.message);
+        }
+      );
+    } catch (e) {
+      console.debug('Firestore listeners skipped:', e);
+    }
+
+    return () => {
+      if (unsubHero) unsubHero();
+      if (unsubCatalog) unsubCatalog();
+    };
+  }, []);
+
+  // Listen to siteConfig/admins only when authenticated
+  useEffect(() => {
+    if (!user) return;
+    let unsubAdmins: (() => void) | undefined;
+    try {
+      unsubAdmins = onSnapshot(
+        doc(db, 'siteConfig', 'admins'),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() as { emails?: string[] };
+            if (data && Array.isArray(data.emails)) {
+              const normalized = Array.from(
+                new Set([ROOT_ADMIN_EMAIL, ...data.emails.map((e) => e.trim().toLowerCase())])
+              );
+              setAdminEmails(normalized);
+              try {
+                localStorage.setItem(STORAGE_KEYS.ADMIN_EMAILS, JSON.stringify(normalized));
+              } catch {}
+            }
+          }
+        },
+        (err) => {
+          console.debug('Firestore admins listener note:', err.message);
+        }
+      );
+    } catch {}
+    return () => {
+      if (unsubAdmins) unsubAdmins();
+    };
+  }, [user]);
+
+  const isAdmin = Boolean(
+    user?.email && adminEmails.includes(user.email.trim().toLowerCase())
+  );
+
+  const loginAdminWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const fbUser = result.user;
+      const email = (fbUser.email || '').trim().toLowerCase();
+      const newUser: UserProfile = {
+        id: fbUser.uid,
+        name: fbUser.displayName || email.split('@')[0],
+        email,
+        avatar: fbUser.photoURL || undefined,
+        provider: 'google',
+        memberTier: 'Gold VIP',
+        joinedDate: fbUser.metadata.creationTime || new Date().toISOString(),
+      };
+      setUser(newUser);
+      return { success: true };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || 'Google sign-in popup could not complete.',
+      };
+    }
+  };
+
+  const updateHeroConfig = async (next: HeroConfig): Promise<{ cloudSynced: boolean; error?: string }> => {
+    setHeroConfig(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.HERO_CONFIG, JSON.stringify(next));
+    } catch {}
+    try {
+      await setDoc(doc(db, 'siteConfig', 'hero'), {
+        ...next,
+        updatedAt: new Date().toISOString(),
+      });
+      setCloudStatus('connected');
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally (Firestore write denied or unconfigured)' };
+    }
+  };
+
+  const resetHeroConfig = async () => updateHeroConfig(DEFAULT_HERO_CONFIG);
+
+  const saveProductsCatalog = async (nextProducts: Product[]): Promise<{ cloudSynced: boolean; error?: string }> => {
+    setProducts(nextProducts);
+    try {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, JSON.stringify(nextProducts));
+    } catch {}
+    try {
+      await setDoc(doc(db, 'siteConfig', 'catalog'), {
+        products: nextProducts,
+        updatedAt: new Date().toISOString(),
+      });
+      setCloudStatus('connected');
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally (Firestore write denied or unconfigured)' };
+    }
+  };
+
+  const resetProductsCatalog = async () => saveProductsCatalog(PRODUCTS);
+
+  const addAdminEmail = async (email: string): Promise<{ cloudSynced: boolean; error?: string }> => {
+    const clean = email.trim().toLowerCase();
+    if (!clean || !clean.includes('@')) {
+      return { cloudSynced: false, error: 'Please enter a valid email address.' };
+    }
+    const next = Array.from(new Set([ROOT_ADMIN_EMAIL, ...adminEmails, clean]));
+    setAdminEmails(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.ADMIN_EMAILS, JSON.stringify(next));
+    } catch {}
+    try {
+      await setDoc(doc(db, 'siteConfig', 'admins'), { emails: next, updatedAt: new Date().toISOString() });
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally (Firestore rules/auth required for cloud sync)' };
+    }
+  };
+
+  const removeAdminEmail = async (email: string): Promise<{ cloudSynced: boolean; error?: string }> => {
+    const clean = email.trim().toLowerCase();
+    if (clean === ROOT_ADMIN_EMAIL) {
+      return { cloudSynced: false, error: 'Primary root admin cannot be removed.' };
+    }
+    const next = adminEmails.filter((e) => e !== clean);
+    setAdminEmails(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.ADMIN_EMAILS, JSON.stringify(next));
+    } catch {}
+    try {
+      await setDoc(doc(db, 'siteConfig', 'admins'), { emails: next, updatedAt: new Date().toISOString() });
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally (Firestore rules/auth required)' };
+    }
+  };
 
   useEffect(() => {
     try {
@@ -476,17 +709,45 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
 
-  // View Navigation (Home vs. Portfolio)
-  const [currentView, setCurrentView] = useState<'home' | 'portfolio'>(() => {
-    if (typeof window !== 'undefined' && window.location.hash.startsWith('#portfolio')) {
-      return 'portfolio';
+  // View Navigation (Home vs. Portfolio vs. Admin vs. Category)
+  const [activeCategoryPage, setActiveCategoryPage] = useState<ProductCategory>(() => {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#category-')) {
+      const cat = window.location.hash.replace('#category-', '') as ProductCategory;
+      return cat || 'all';
+    }
+    return 'all';
+  });
+
+  const [currentView, setCurrentView] = useState<'home' | 'portfolio' | 'admin' | 'category'>(() => {
+    if (typeof window !== 'undefined') {
+      if (
+        window.location.hash.startsWith('#admin') ||
+        window.location.pathname.toLowerCase().endsWith('/admin')
+      ) {
+        return 'admin';
+      }
+      if (window.location.hash.startsWith('#category-')) {
+        return 'category';
+      }
+      if (window.location.hash.startsWith('#portfolio')) {
+        return 'portfolio';
+      }
     }
     return 'home';
   });
 
   useEffect(() => {
     const handleHashChange = () => {
-      if (window.location.hash.startsWith('#portfolio')) {
+      if (
+        window.location.hash.startsWith('#admin') ||
+        window.location.pathname.toLowerCase().endsWith('/admin')
+      ) {
+        setCurrentView('admin');
+      } else if (window.location.hash.startsWith('#category-')) {
+        const cat = window.location.hash.replace('#category-', '') as ProductCategory;
+        if (cat) setActiveCategoryPage(cat);
+        setCurrentView('category');
+      } else if (window.location.hash.startsWith('#portfolio')) {
         setCurrentView('portfolio');
       } else {
         setCurrentView('home');
@@ -496,19 +757,41 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const navigateTo = (view: 'home' | 'portfolio', sectionId?: string) => {
-    if (view === 'portfolio') {
+  const [activeSanctuaryTab, setActiveSanctuaryTab] = useState<'salon' | 'boutique'>('salon');
+
+  const openCategoryPage = (category: ProductCategory) => {
+    setActiveCategoryPage(category);
+    setCurrentView('category');
+    window.location.hash = `category-${category}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const navigateTo = (view: 'home' | 'portfolio' | 'admin' | 'category', sectionId?: string) => {
+    if (view === 'admin') {
+      setCurrentView('admin');
+      window.location.hash = 'admin';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'category') {
+      setCurrentView('category');
+      window.location.hash = `category-${activeCategoryPage}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'portfolio') {
       setCurrentView('portfolio');
       window.location.hash = 'portfolio';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setCurrentView('home');
+      if (sectionId === 'sanctuary-boutique' || sectionId?.startsWith('section-')) {
+        setActiveSanctuaryTab('boutique');
+      } else if (sectionId === 'sanctuary-salon') {
+        setActiveSanctuaryTab('salon');
+      }
       if (sectionId) {
         window.location.hash = sectionId;
         setTimeout(() => {
-          const el = document.getElementById(sectionId);
+          const el = document.getElementById(sectionId) || document.getElementById('sanctuary-showcase');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 50);
+        }, 80);
       } else {
         window.location.hash = '';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -824,14 +1107,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return wishlist.includes(productId);
   };
 
-  // Price formatting
+  // Price formatting (Always Nigerian Naira - NGN)
   const formatPrice = (amountInUSD: number): string => {
-    const curr = CURRENCIES.find((c) => c.code === currency) || CURRENCIES[0];
-    const converted = amountInUSD * curr.rate;
-    if (curr.code === 'NGN') {
-      return `${curr.symbol}${converted.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
-    }
-    return `${curr.symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const ngn = CURRENCIES.find((c) => c.code === 'NGN') || CURRENCIES[0];
+    const converted = amountInUSD * ngn.rate;
+    return `${ngn.symbol}${converted.toLocaleString('en-NG', { maximumFractionDigits: 0 })}`;
   };
 
   // Coupons
@@ -854,8 +1134,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
     if (cleanCode === 'FLASH50') {
       setAppliedCoupon({ code: 'FLASH50', fixedDiscount: 50 });
-      addToast({ title: 'VIP $50 Voucher!', message: '$50 instant savings applied.', type: 'success' });
-      return { success: true, message: '$50 discount applied!' };
+      addToast({ title: 'VIP Voucher Applied!', message: `${formatPrice(50)} instant savings applied.`, type: 'success' });
+      return { success: true, message: `${formatPrice(50)} discount applied!` };
     }
     return { success: false, message: 'Invalid promo code. Try GLOW10, STYLUX15, or FLASH50' };
   };
@@ -991,6 +1271,21 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         currentView,
         setCurrentView,
         navigateTo,
+        activeSanctuaryTab,
+        setActiveSanctuaryTab,
+        activeCategoryPage,
+        openCategoryPage,
+        heroConfig,
+        updateHeroConfig,
+        resetHeroConfig,
+        saveProductsCatalog,
+        resetProductsCatalog,
+        adminEmails,
+        isAdmin,
+        cloudStatus,
+        addAdminEmail,
+        removeAdminEmail,
+        loginAdminWithGoogle,
         appointments,
         bookAppointment,
         giftCards,

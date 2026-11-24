@@ -58,7 +58,7 @@ export const LiveChatWidget: React.FC = () => {
       } else if (lower.includes('jewelry') || lower.includes('watch') || lower.includes('timepiece') || lower.includes('gold')) {
         reply = "Our jewelry collection features solid 18k gold vermeil, moissanite tennis chains, and automatic watches.";
       } else if (lower.includes('shipping') || lower.includes('deliver') || lower.includes('courier')) {
-        reply = "Orders ship within 1-2 business days with tracking. Shipping is free on orders over $30.";
+        reply = "Orders ship within 1-2 business days with tracking. Delivery is free on orders over ₦232,500.";
       }
 
       setMessages((prev) => [

@@ -17,12 +17,15 @@ import {
   Sun,
   Moon,
   Laptop,
+  Calendar,
 } from 'lucide-react';
 import {
   drawerVariants,
   backdropVariants,
   buttonTapPreset,
 } from '../utils/motion';
+
+const WHATSAPP_NUMBER = '2347030343722';
 
 export const Navbar: React.FC = () => {
   const {
@@ -37,6 +40,8 @@ export const Navbar: React.FC = () => {
     logout,
     currentView,
     navigateTo,
+    activeSanctuaryTab,
+    setActiveSanctuaryTab,
     theme,
     toggleTheme,
     setTheme,
@@ -46,10 +51,12 @@ export const Navbar: React.FC = () => {
 
   const [isUtilityDrawerOpen, setIsUtilityDrawerOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     setIsScrolled(latest > 28);
+    setIsPastHero(latest > 540);
   });
 
   // Close utility drawer on Escape key
@@ -73,73 +80,78 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     {
-      label: 'Fine Jewelry',
-      action: () => handleNavClick('home', 'section-jewelry'),
-      isActive: false,
+      label: 'Home',
+      action: () => {
+        setActiveSanctuaryTab('salon');
+        handleNavClick('home');
+      },
+      isActive: currentView === 'home' && !isPastHero && activeSanctuaryTab === 'salon',
     },
     {
-      label: 'Fashion Boutique',
-      action: () => handleNavClick('home', 'section-clothing'),
-      isActive: false,
+      label: 'Hair Styles',
+      action: () => {
+        setActiveSanctuaryTab('salon');
+        handleNavClick('home', 'sanctuary-salon');
+      },
+      isActive: currentView === 'home' && isPastHero && activeSanctuaryTab === 'salon',
     },
     {
-      label: 'Hair Atelier',
-      action: () => handleNavClick('home', 'section-wigs'),
-      isActive: false,
+      label: 'Boutique',
+      action: () => {
+        setActiveSanctuaryTab('boutique');
+        handleNavClick('home', 'sanctuary-boutique');
+      },
+      isActive: currentView === 'home' && activeSanctuaryTab === 'boutique',
     },
     {
-      label: 'Leather Goods',
-      action: () => handleNavClick('home', 'section-handbags'),
-      isActive: false,
-    },
-    {
-      label: 'Portfolio',
+      label: 'About',
       action: () => handleNavClick('portfolio'),
       isActive: currentView === 'portfolio',
     },
   ];
 
+  const showStickyBookCta = isPastHero || currentView === 'portfolio';
+
   return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
-        theme === 'light'
-          ? isScrolled
-            ? 'bg-[#ffffff]/95 backdrop-blur-2xl border-b border-black/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.06)]'
-            : 'bg-[#f7f6f2]/95 backdrop-blur-xl border-b border-black/[0.06] shadow-[0_6px_24px_rgba(0,0,0,0.04)]'
-          : isScrolled
-          ? 'bg-[#121216]/92 backdrop-blur-2xl border-b border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.55)]'
-          : 'bg-[#121216]/80 backdrop-blur-xl border-b border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]'
-      }`}
-    >
-      {/* Main Single-Row Navigation Bar (Smooth height settle on scroll) */}
+    <header className="sticky top-0 z-50 w-full px-3 sm:px-6 lg:px-10 pt-3 pb-1 pointer-events-none">
+      {/* Floating Andicloud-Inspired See-Through Liquid Glass Pill Header */}
       <div
-        className={`w-full px-4 sm:px-6 lg:px-12 xl:px-16 flex items-center justify-between gap-6 max-w-[1440px] mx-auto transition-all duration-300 ${
-          isScrolled ? 'h-14 md:h-[64px]' : 'h-16 md:h-[72px]'
+        className={`pointer-events-auto max-w-[1440px] mx-auto rounded-full liquid-glass transition-all duration-300 px-4 sm:px-6 flex items-center justify-between gap-4 ${
+          isScrolled ? 'h-14 shadow-[0_14px_40px_rgba(0,0,0,0.45)]' : 'h-16 shadow-[0_10px_32px_rgba(0,0,0,0.3)]'
         }`}
       >
-        {/* Left: Single-line STYLUX ARENA brand wordmark */}
+        {/* Left: Official STYLUX ARENA Monogram Logo + Wordmark */}
         <motion.button
           type="button"
           {...buttonTapPreset}
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-3 shrink-0 text-left cursor-pointer group whitespace-nowrap"
+          className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-left cursor-pointer group whitespace-nowrap"
         >
-          <div className="w-8 h-8 rounded-lg liquid-glass-control flex items-center justify-center text-[#d4af37]">
-            <span className="font-headline text-sm font-semibold">S</span>
+          <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#d4af37]/30 flex items-center justify-center p-1.5 group-hover:border-[#d4af37]/70 transition-colors">
+            <img
+              src="/stylux-logo.png"
+              alt="Stylux Arena Monogram"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <span
-            className={`font-headline text-base sm:text-lg lg:text-xl tracking-[0.2em] uppercase font-bold transition-colors whitespace-nowrap ${
-              theme === 'light'
-                ? 'text-[#0f0e11] group-hover:text-[#997b25]'
-                : 'text-[#FAF7F2] group-hover:text-[#d4af37]'
-            }`}
-          >
-            STYLUX ARENA
-          </span>
+          <div className="flex flex-col leading-none">
+            <span
+              className={`font-headline text-sm sm:text-base tracking-[0.16em] uppercase font-extrabold transition-colors ${
+                theme === 'light'
+                  ? 'text-[#0f0e11] group-hover:text-[#997b25]'
+                  : 'text-white group-hover:text-[#d4af37]'
+              }`}
+            >
+              STYLUX
+            </span>
+            <span className="font-body text-[9px] tracking-[0.34em] uppercase font-semibold text-[#d4af37] mt-0.5">
+              ARENA
+            </span>
+          </div>
         </motion.button>
 
-        {/* Center: Primary Navigation Links ONLY with High Contrast */}
-        <nav className="hidden lg:flex items-center gap-7 xl:gap-9 text-[12px] xl:text-[13px] tracking-[0.16em] uppercase font-sans whitespace-nowrap">
+        {/* Center: Salon-First Navigation Links */}
+        <nav className="hidden lg:flex items-center gap-7 xl:gap-9 text-[12px] tracking-[0.12em] uppercase font-body whitespace-nowrap">
           {navLinks.map((link) => (
             <motion.button
               key={link.label}
@@ -151,16 +163,15 @@ export const Navbar: React.FC = () => {
                 theme === 'light'
                   ? link.isActive
                     ? 'text-[#0f0e11] font-bold'
-                    : 'text-[#2a2824] hover:text-[#000000] font-semibold'
+                    : 'text-[#2a2824]/75 hover:text-[#000000] font-semibold'
                   : link.isActive
-                  ? 'text-[#FAF7F2] font-semibold'
-                  : 'text-[#d0c5af] hover:text-[#FAF7F2] font-medium'
+                  ? 'text-white font-bold'
+                  : 'text-white/70 hover:text-white font-medium'
               }`}
             >
               <span>{link.label}</span>
-              {/* Tactile gold underline indicator on hover or active */}
               <span
-                className={`absolute bottom-0 left-0 w-full h-[2px] bg-[#d4af37] transition-transform duration-300 origin-left ease-out ${
+                className={`absolute bottom-0 left-0 w-full h-[2px] rounded-full bg-[#d4af37] transition-transform duration-300 origin-left ease-out ${
                   link.isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                 }`}
               />
@@ -168,94 +179,136 @@ export const Navbar: React.FC = () => {
           ))}
         </nav>
 
-        {/* Right: Consolidated Utility Trigger + Theme Toggle + Shopping Bag Icon */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Browser-Aware Theme Toggle Button */}
+        {/* Right: Search, Theme, Desktop Account/Wishlist, Bag, Mobile Menu & Scroll-Aware Book CTA */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Search Icon Pill */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={() => setIsSearchOpen(true)}
+            className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
+              theme === 'light'
+                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+            }`}
+            aria-label="Search salon services & boutique"
+            title="Search"
+          >
+            <Search className="w-4 h-4" />
+          </motion.button>
+
+          {/* Theme Toggle */}
           <motion.button
             type="button"
             id="theme-toggle-btn"
             whileTap={{ scale: 0.92 }}
-            whileHover={{ scale: 1.05 }}
             onClick={toggleTheme}
-            className={`p-2 sm:px-2.5 sm:py-2 liquid-glass-control rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
               theme === 'light'
-                ? 'text-[#997B25] hover:text-[#6a5312] border-black/15 shadow-sm'
-                : 'text-[#d4af37] hover:text-[#e5c158]'
+                ? 'border-black/10 bg-black/[0.04] text-[#997B25] hover:bg-black/[0.08]'
+                : 'border-white/15 bg-white/[0.05] text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label={`Switch theme, currently in ${theme} mode`}
-            title={`Theme: ${theme.toUpperCase()} (${hasManualThemeOverride ? 'User override' : 'Browser system preference'}). Click to toggle.`}
           >
-            {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-[#d4af37]" />
-            ) : (
-              <Moon className="w-4 h-4 text-[#997B25]" />
-            )}
-            <span
-              className={`hidden xl:inline text-[10px] uppercase tracking-wider font-bold ${
-                theme === 'light' ? 'text-[#0f0e11]' : 'text-[#FAF7F2]'
-              }`}
-            >
-              {theme === 'dark' ? 'Light' : 'Dark'}
-            </span>
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </motion.button>
 
-          {/* Consolidated Utility Trigger Button */}
+          {/* Desktop-Only Wishlist Icon */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={() => setIsWishlistOpen(true)}
+            className={`hidden lg:grid relative h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
+              theme === 'light'
+                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+            }`}
+            aria-label="Wishlist"
+            title="Saved Items"
+          >
+            <Heart className="w-4 h-4" />
+            {wishlist.length > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#d4af37]" />
+            )}
+          </motion.button>
+
+          {/* Desktop-Only Account Icon */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            onClick={() => (user ? setIsOrdersOpen(true) : setIsAuthOpen(true))}
+            className={`hidden lg:grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
+              theme === 'light'
+                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+            }`}
+            aria-label={user ? 'My Orders & Account' : 'Sign In'}
+            title={user ? user.name : 'Account'}
+          >
+            <User className="w-4 h-4" />
+          </motion.button>
+
+          {/* Shopping Bag Pill */}
+          <motion.button
+            type="button"
+            id="cart-icon-btn"
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsCartOpen(true)}
+            className={`relative h-9 px-3 flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
+              theme === 'light'
+                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/15 bg-white/[0.05] text-white hover:border-[#d4af37]/50 hover:bg-white/10'
+            }`}
+            title="Shopping Bag"
+            aria-label="Shopping Bag"
+          >
+            <ShoppingBag className="w-4 h-4 text-[#d4af37]" />
+            <span className="hidden md:inline text-[11px] font-semibold uppercase tracking-wider">Bag</span>
+            {cartCount > 0 && (
+              <span className="w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[10px] font-bold flex items-center justify-center font-mono">
+                {cartCount}
+              </span>
+            )}
+          </motion.button>
+
+          {/* Mobile-Only Menu Drawer Trigger */}
           <motion.button
             type="button"
             id="utility-drawer-trigger"
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => setIsUtilityDrawerOpen(true)}
-            className={`flex items-center gap-2 py-2 px-3 sm:px-3.5 liquid-glass-control rounded-lg transition-all cursor-pointer group ${
+            className={`lg:hidden h-9 px-3 flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
               theme === 'light'
-                ? 'text-[#1a191d] hover:text-[#000000] border-black/15 shadow-sm'
-                : 'text-[#d0c5af] hover:text-[#FAF7F2]'
+                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/15 bg-white/[0.05] text-white/85 hover:bg-white/10'
             }`}
-            title="Open Utilities, Wishlist & Account"
-            aria-label="Open Utilities, Wishlist & Account"
+            aria-label="Open Mobile Menu"
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#d4af37] group-hover:scale-105 transition-transform" />
-            <span
-              className={`hidden sm:inline text-xs tracking-widest uppercase font-sans font-semibold ${
-                theme === 'light' ? 'text-[#0f0e11]' : 'text-[#FAF7F2]'
-              }`}
-            >
-              Menu
-            </span>
+            <SlidersHorizontal className="w-3.5 h-3.5 text-[#d4af37]" />
+            <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Menu</span>
             {(wishlist.length > 0 || user) && (
               <span className="w-1.5 h-1.5 bg-[#d4af37] rounded-full" />
             )}
           </motion.button>
 
-          {/* Visible Cart Icon */}
-          <motion.button
-            type="button"
-            id="cart-icon-btn"
-            whileTap={{ scale: 0.96 }}
-            whileHover={{ scale: 1.02 }}
-            onClick={() => setIsCartOpen(true)}
-            className={`relative p-2 sm:px-3.5 sm:py-2 flex items-center gap-2 liquid-glass-control rounded-lg transition-all cursor-pointer group ${
-              theme === 'light'
-                ? 'text-[#1a191d] hover:text-[#000000] border-black/15 shadow-sm'
-                : 'text-[#d0c5af] hover:text-[#FAF7F2]'
-            }`}
-            title="Shopping Bag"
-            aria-label="Shopping Bag"
-          >
-            <ShoppingBag className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#d4af37] group-hover:scale-105 transition-transform" />
-            <span
-              className={`hidden sm:inline text-xs tracking-widest uppercase font-sans font-semibold ${
-                theme === 'light' ? 'text-[#0f0e11]' : 'text-[#FAF7F2]'
-              }`}
-            >
-              Bag
-            </span>
-            {cartCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[10px] font-bold flex items-center justify-center font-mono shadow-sm">
-                {cartCount}
-              </span>
+          {/* Scroll-Aware Primary Header CTA: Book via WhatsApp (only visible past Hero) */}
+          <AnimatePresence>
+            {showStickyBookCta && (
+              <motion.a
+                initial={{ opacity: 0, scale: 0.9, x: 10 }}
+                animate={{ opacity: 1, scale: 1, x: 0 }}
+                exit={{ opacity: 0, scale: 0.9, x: 10 }}
+                transition={{ duration: 0.25 }}
+                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello Stylux Arena! I’d like to book a hair styling session.")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] text-[11px] font-bold uppercase tracking-wider shadow-[0_4px_16px_rgba(212,175,55,0.3)] transition-all hover:scale-[1.02] active:scale-95"
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Book Session</span>
+              </motion.a>
             )}
-          </motion.button>
+          </AnimatePresence>
         </div>
       </div>
 
@@ -301,8 +354,8 @@ export const Navbar: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg liquid-glass-control flex items-center justify-center text-[#d4af37]">
-                          <span className="font-headline text-sm font-semibold">S</span>
+                        <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#d4af37]/30 flex items-center justify-center p-1.5">
+                          <img src="/stylux-logo.png" alt="Stylux Arena" className="w-full h-full object-contain" />
                         </div>
                         <div>
                           <h2
@@ -310,14 +363,14 @@ export const Navbar: React.FC = () => {
                               theme === 'light' ? 'text-[#0f0e11]' : 'text-[#FAF7F2]'
                             }`}
                           >
-                            Menu
+                            STYLUX ARENA
                           </h2>
                           <p
                             className={`text-[10px] uppercase tracking-wider font-medium ${
                               theme === 'light' ? 'text-[#696355]' : 'text-[#8a8474]'
                             }`}
                           >
-                            Navigation &amp; Account
+                            Where Style Converges
                           </p>
                         </div>
                       </div>

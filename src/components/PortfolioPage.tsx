@@ -23,6 +23,11 @@ import {
   Sparkles,
   Camera,
   Film,
+  Scissors,
+  MessageCircle,
+  ShoppingBag,
+  CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
 
 export interface LightboxProps {
@@ -392,70 +397,160 @@ export const PortfolioPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full bg-[#121216] text-[#FAF7F2] min-h-screen">
-      {/* Portfolio Hero Header */}
-      <section className="w-full pt-16 pb-16 bg-[#0e0e12] border-b border-white/5 relative overflow-hidden">
-        {/* Ambient Glow */}
-        <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-[#d4af37]/5 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="w-full min-h-screen">
+      {/* About Stylux Arena Hero & Customer Guide */}
+      <section className="w-full pt-12 pb-16 border-b border-white/10 relative overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16">
           {/* Breadcrumb / Back Navigation */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.96 }}
             onClick={() => navigateTo('home')}
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#8a8474] hover:text-[#d4af37] transition-colors mb-8 cursor-pointer group"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#d4af37] hover:underline transition-colors mb-8 cursor-pointer group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-            <span>Return to Flagship Home</span>
+            <span>Back to Home</span>
           </motion.button>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 pb-10 border-b border-white/5">
-            <div className="max-w-2xl">
-              <span className="text-xs uppercase tracking-[0.2em] text-[#d4af37] font-semibold flex items-center gap-2 mb-3">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-12 border-b border-white/10">
+            <div className="lg:col-span-7 space-y-5">
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#d4af37] font-semibold flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Client Work &amp; Styling</span>
+                <span>About Stylux Arena</span>
               </span>
-              <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl text-[#FAF7F2] font-normal tracking-tight leading-[1.15] mb-4">
-                Client Portfolio
+              <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+                A Hairdressing Salon &amp; Boutique Built Around You.
               </h1>
-              <p className="text-sm sm:text-base text-[#8a8474] font-light leading-relaxed">
-                A photo and video lookbook of real client cuts, colors, silk presses, and wig installs from our stylists and barbers.
+              <p className="font-body text-sm sm:text-base lg:text-lg opacity-80 leading-relaxed max-w-2xl">
+                Stylux Arena brings together professional hair care and curated personal style in one simple platform. Whether you need a clean wig install, silk press, or custom braiding—or want to pick up fine jewelry, watches, bags, and outfits to match your look—we make it effortless to browse, price in Naira (₦), and book or shop right from your phone.
               </p>
+
+              <div className="pt-2 flex flex-wrap gap-3">
+                <a
+                  href={`https://wa.me/2347030343722?text=${encodeURIComponent('Hello Stylux Arena! I would like to book a hair session.')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider shadow-[0_6px_20px_rgba(212,175,55,0.3)] transition-all"
+                >
+                  <span>Book a Session</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', 'sanctuary-salon')}
+                  className="liquid-glass rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-white/15 transition-all"
+                >
+                  See Hair Styles
+                </button>
+              </div>
             </div>
 
-            {/* Quick Metrics Bar with Liquid Neomorphic styling */}
-            <div className="flex items-center justify-around sm:justify-start gap-4 sm:gap-8 liquid-glass-panel rounded-xl p-4 sm:p-5 w-full sm:w-auto shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg liquid-glass-control flex items-center justify-center text-[#d4af37]">
-                  <Film className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-lg font-headline font-semibold text-[#FAF7F2] block">
-                    {PORTFOLIO_ITEMS.filter((i) => i.type === 'video').length}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-wider text-[#8a8474] font-light">Videos</span>
-                </div>
+            {/* Quick Metrics Bar */}
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+              <div className="liquid-glass rounded-3xl p-6 space-y-2">
+                <Scissors className="w-5 h-5 text-[#d4af37]" />
+                <div className="font-headline text-2xl font-bold">Hair First</div>
+                <p className="text-xs opacity-70 leading-relaxed">
+                  Lace melts, custom wigs, silk press, braids &amp; beauty grooming.
+                </p>
               </div>
-              <div className="h-8 w-px bg-white/10" />
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg liquid-glass-control flex items-center justify-center text-[#d4af37]">
-                  <Camera className="w-4 h-4" />
+              <div className="liquid-glass rounded-3xl p-6 space-y-2">
+                <ShoppingBag className="w-5 h-5 text-[#d4af37]" />
+                <div className="font-headline text-2xl font-bold">Full Shop</div>
+                <p className="text-xs opacity-70 leading-relaxed">
+                  18K jewelry, earrings, watches, handbags &amp; clothing in ₦ NGN.
+                </p>
+              </div>
+              <div className="liquid-glass rounded-3xl p-6 space-y-2">
+                <Film className="w-5 h-5 text-[#d4af37]" />
+                <div className="font-headline text-2xl font-bold">
+                  {PORTFOLIO_ITEMS.filter((i) => i.type === 'video').length} Videos
                 </div>
-                <div>
-                  <span className="text-lg font-headline font-semibold text-[#FAF7F2] block">
-                    {PORTFOLIO_ITEMS.filter((i) => i.type === 'image').length}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-wider text-[#8a8474] font-light">Photos</span>
+                <p className="text-xs opacity-70 leading-relaxed">
+                  Real motion clips of client results before you book.
+                </p>
+              </div>
+              <div className="liquid-glass rounded-3xl p-6 space-y-2">
+                <Camera className="w-5 h-5 text-[#d4af37]" />
+                <div className="font-headline text-2xl font-bold">
+                  {PORTFOLIO_ITEMS.filter((i) => i.type === 'image').length} Photos
                 </div>
+                <p className="text-xs opacity-70 leading-relaxed">
+                  High-resolution gallery of finished salon transformations.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* How It Helps You (4-Step Customer Guide) */}
+          <div className="pt-12 space-y-6">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
+                How It Works
+              </span>
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold mt-1">
+                How Stylux Arena Helps You
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="liquid-glass rounded-3xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                  01
+                </div>
+                <h3 className="font-headline text-lg font-bold">Clear Naira Pricing</h3>
+                <p className="text-xs opacity-75 leading-relaxed">
+                  See every hair service, session duration, and product price clearly in Nigerian Naira (₦) with zero guesswork.
+                </p>
+              </div>
+
+              <div className="liquid-glass rounded-3xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                  02
+                </div>
+                <h3 className="font-headline text-lg font-bold">1-Click WhatsApp Booking</h3>
+                <p className="text-xs opacity-75 leading-relaxed">
+                  Skip lengthy booking portals. Tap any hair service to open WhatsApp with your selected style ready to send to our team.
+                </p>
+              </div>
+
+              <div className="liquid-glass rounded-3xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                  03
+                </div>
+                <h3 className="font-headline text-lg font-bold">Shop Your Complete Look</h3>
+                <p className="text-xs opacity-75 leading-relaxed">
+                  Pair your hairstyle with curated earrings, watches, handbags, wigs, and clothes using our seamless shopping bag &amp; checkout.
+                </p>
+              </div>
+
+              <div className="liquid-glass rounded-3xl p-6 space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                  04
+                </div>
+                <h3 className="font-headline text-lg font-bold">Verified Real Results</h3>
+                <p className="text-xs opacity-75 leading-relaxed">
+                  Browse real videos and photos from our stylists below so you feel 100% confident before booking your visit.
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Spacious Asymmetric Bento Grid (Organized cleanly with ample breathing room) */}
+      {/* Main Spacious Asymmetric Bento Grid (Client Gallery) */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 py-12 sm:py-20">
+        <div className="mb-10 space-y-2">
+          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
+            Real Salon Results
+          </span>
+          <h2 className="font-headline text-2xl sm:text-4xl font-bold">
+            Client Work &amp; Lookbook Gallery
+          </h2>
+          <p className="text-xs sm:text-sm opacity-70 max-w-xl">
+            Click any photo or video below to inspect our hair installs, silk presses, custom coloring, and grooming work up close.
+          </p>
+        </div>
         <motion.div
           variants={staggerContainerVariants}
           initial="hidden"
@@ -473,33 +568,33 @@ export const PortfolioPage: React.FC = () => {
           ))}
         </motion.div>
 
-        {/* Bottom Portfolio Conclusion Banner */}
-        <div className="mt-24 p-8 sm:p-12 liquid-glass-panel rounded-2xl text-center max-w-2xl mx-auto space-y-4">
-          <div className="w-11 h-11 rounded-full liquid-glass-control text-[#d4af37] flex items-center justify-center mx-auto">
-            <Sparkles className="w-5 h-5" />
+        {/* Bottom About Conclusion Banner */}
+        <div className="mt-24 p-8 sm:p-12 liquid-glass rounded-3xl text-center max-w-2xl mx-auto space-y-4">
+          <div className="w-11 h-11 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#d4af37] flex items-center justify-center mx-auto">
+            <MessageCircle className="w-5 h-5" />
           </div>
-          <h3 className="font-headline text-2xl text-[#FAF7F2] font-normal">
-            Looking for a Hair Transformation?
+          <h3 className="font-headline text-2xl font-bold">
+            Ready to Book or Shop?
           </h3>
-          <p className="text-xs text-[#8a8474] font-light leading-relaxed">
-            Our stylists specialize in raw virgin hair extensions, ammonia-free custom colors, and precision haircuts.
+          <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
+            Pick your favorite hairstyle or browse our boutique of jewelry, watches, and apparel.
           </p>
           <div className="pt-3 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={`https://wa.me/2347030343722?text=${encodeURIComponent('Hello Stylux Arena! I would like to book a hair session.')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3 bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-widest transition-colors cursor-pointer rounded-full shadow-md"
+            >
+              Book on WhatsApp
+            </a>
             <motion.button
               type="button"
               {...buttonTapPreset}
-              onClick={() => navigateTo('home', 'section-jewelry')}
-              className="px-6 py-3 bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-semibold text-xs uppercase tracking-widest transition-colors cursor-pointer rounded-lg shadow-md"
+              onClick={() => navigateTo('home', 'sanctuary-boutique')}
+              className="px-6 py-3 liquid-glass text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer rounded-full"
             >
-              Shop Jewelry
-            </motion.button>
-            <motion.button
-              type="button"
-              {...buttonTapPreset}
-              onClick={() => navigateTo('home', 'section-wigs')}
-              className="px-6 py-3 liquid-glass-control text-[#FAF7F2] text-xs uppercase tracking-widest font-semibold transition-colors cursor-pointer rounded-lg"
-            >
-              Shop Wigs &amp; Hair
+              Shop Boutique
             </motion.button>
           </div>
         </div>

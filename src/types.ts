@@ -155,6 +155,22 @@ export interface BookingAppointment {
   createdAt: string;
 }
 
+export interface HeroSlide {
+  id: string;
+  image: string;
+  label: string;
+  caption: string;
+}
+
+export interface HeroConfig {
+  titleLine1: string;
+  titleHighlight: string;
+  subtitle: string;
+  primaryCtaLabel: string;
+  primaryCtaSubLabel: string;
+  slides: HeroSlide[];
+}
+
 export interface GiftCard {
   code: string;
   recipientName: string;
