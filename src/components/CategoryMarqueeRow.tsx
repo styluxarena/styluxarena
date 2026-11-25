@@ -227,14 +227,18 @@ export const CategoryMarqueeRow: React.FC<CategoryMarqueeRowProps> = ({
         <button
           type="button"
           onClick={() => onSeeAll(category.id)}
-          className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[11px] uppercase tracking-wider shadow-sm transition-all cursor-pointer active:scale-95 ${
+          className={`group/seeall shrink-0 inline-flex items-center gap-2 pl-4 pr-1.5 py-1.5 rounded-full font-bold text-[11px] uppercase tracking-wider cursor-pointer active:scale-95 liquid-frosted-neon-btn ${
             isDarkBand && theme === 'light'
-              ? 'bg-white text-[#121216] hover:bg-[#d4af37]'
-              : 'bg-[#d4af37] hover:bg-[#e5c158] text-[#121216]'
+              ? 'liquid-frosted-neon-btn--dark text-white'
+              : theme === 'light'
+              ? 'text-[#121216]'
+              : 'text-white'
           }`}
         >
-          <span>See All</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <span className="relative z-10">See All</span>
+          <span className="relative z-10 grid w-6 h-6 sm:w-7 sm:h-7 place-items-center rounded-full bg-[#d4af37] group-hover/seeall:bg-[#e5c158] text-[#121216] shadow-[0_2px_10px_rgba(212,175,55,0.45)] transition-all duration-200 group-hover/seeall:translate-x-0.5">
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          </span>
         </button>
       </div>
 

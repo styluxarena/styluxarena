@@ -10,7 +10,7 @@ export const LocationSection: React.FC = () => {
       aria-label="Salon Physical Location"
       className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 pb-12"
     >
-      <div className="theme-dark relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl min-h-[460px] sm:min-h-[500px] flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#0c0c10]">
+      <div className="theme-dark relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#0c0c10]">
         {/* Full-Bleed Storefront Photo Background */}
         <img
           src="/stylux-storefront.jpg"
@@ -18,27 +18,19 @@ export const LocationSection: React.FC = () => {
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
 
-        {/* Multi-Stop Dark Scrim Overlay for Clean Contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/95 via-[#0b0b0f]/75 to-[#0b0b0f]/35 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0f]/90 via-[#0b0b0f]/55 to-transparent pointer-events-none" />
+        {/* Bottom-Focused Scrim Overlay so upper & center storefront image stays clearly visible */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/90 via-[#0b0b0f]/30 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0f]/55 via-transparent to-transparent pointer-events-none" />
 
-        {/* Top Badge */}
-        <div className="relative z-10 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-mono uppercase tracking-widest text-white">
-            <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-            <span>Stylux Arena Studio · Lagos</span>
-          </div>
-        </div>
-
-        {/* Concise Overlay Info + Embedded Google Map */}
-        <div className="relative z-10 mt-10 sm:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
-          {/* Left: Reduced Essential Text & CTAs */}
-          <div className="lg:col-span-5 space-y-4">
+        {/* Bottom Row: Visit Info + Compact Side Map */}
+        <div className="relative z-10 mt-auto pt-28 sm:pt-40 flex flex-col sm:flex-row sm:items-end justify-between gap-5 sm:gap-6">
+          {/* Left: Essential Text & CTA */}
+          <div className="space-y-3.5 max-w-md">
             <h3 className="font-headline text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
               Visit Stylux Arena
             </h3>
 
-            <div className="space-y-1.5 text-xs sm:text-sm text-white/85">
+            <div className="space-y-1.5 text-xs sm:text-sm text-white/90">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#d4af37] shrink-0" />
                 <span>Opening Hours: Mon–Sat 10am–9pm · Sun 12pm–6pm</span>
@@ -64,13 +56,13 @@ export const LocationSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Embedded Google Map */}
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl overflow-hidden border border-white/20 bg-black/60 backdrop-blur-md shadow-2xl">
+          {/* Right: Compact Embedded Google Map */}
+          <div className="w-full sm:w-[260px] md:w-[290px] lg:w-[320px] shrink-0">
+            <div className="rounded-2xl overflow-hidden border border-white/25 bg-black/60 backdrop-blur-md shadow-2xl">
               <iframe
                 title="Stylux Arena Lagos Location Map"
                 src="https://maps.google.com/maps?q=Stylux%20Arena%20Lagos%20Nigeria&t=&z=14&ie=UTF8&iwloc=&output=embed"
-                className="w-full h-56 sm:h-64 lg:h-72 border-0"
+                className="w-full h-36 sm:h-40 border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />

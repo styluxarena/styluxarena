@@ -13,7 +13,17 @@ import {
 } from 'lucide-react';
 
 export const BookingModal: React.FC = () => {
-  const { isBookingOpen, setIsBookingOpen, bookingDept, setBookingDept, bookAppointment, addToast, user } = useShop();
+  const {
+    isBookingOpen,
+    setIsBookingOpen,
+    bookingDept,
+    setBookingDept,
+    bookingStyle,
+    setBookingStyle,
+    bookAppointment,
+    addToast,
+    user,
+  } = useShop();
 
   const [activeDept, setActiveDept] = useState<'I' | 'II' | 'III'>('I');
   const [selectedDate, setSelectedDate] = useState<string>(() => {
@@ -58,6 +68,7 @@ export const BookingModal: React.FC = () => {
     setIsBookingOpen(false);
     setIsConfirmed(false);
     setBookingDept(null);
+    setBookingStyle(null);
   };
 
   const handleConfirm = (e: React.FormEvent) => {
@@ -72,9 +83,12 @@ export const BookingModal: React.FC = () => {
     }
 
     const currentDeptInfo = deptMeta[activeDept];
+    const resolvedServiceName = bookingStyle
+      ? `${bookingStyle} (${currentDeptInfo.title})`
+      : currentDeptInfo.title;
     bookAppointment({
       serviceId: `atelier-${activeDept.toLowerCase()}`,
-      serviceName: currentDeptInfo.title,
+      serviceName: resolvedServiceName,
       servicePrice: 0,
       depositPaid: 0,
       clientName: patronName.trim(),
@@ -83,16 +97,18 @@ export const BookingModal: React.FC = () => {
       date: selectedDate,
       timeSlot: selectedTime,
       stylist: currentDeptInfo.specialists,
-      notes: `Atelier consultation for ${currentDeptInfo.title} (${currentDeptInfo.level})`,
+      notes: bookingStyle
+        ? `Requested style: ${bookingStyle} — ${currentDeptInfo.title} (${currentDeptInfo.level})`
+        : `Atelier consultation for ${currentDeptInfo.title} (${currentDeptInfo.level})`,
     });
 
     setConfirmedSummary(
-      `Reserved for ${patronName.trim()} under ${currentDeptInfo.title} on ${selectedDate} (${selectedTime}). Confirmation dispatched.`
+      `Reserved for ${patronName.trim()} under ${resolvedServiceName} on ${selectedDate} (${selectedTime}). Confirmation dispatched.`
     );
     setIsConfirmed(true);
     addToast({
       title: 'Appointment Registered',
-      message: `Your booking for ${currentDeptInfo.title} has been recorded.`,
+      message: `Your booking for ${resolvedServiceName} has been recorded.`,
       type: 'success',
     });
   };
@@ -145,6 +161,26 @@ export const BookingModal: React.FC = () => {
             <form onSubmit={handleConfirm} className="flex flex-col flex-grow overflow-hidden">
               {/* Drawer Content */}
               <div className="p-6 overflow-y-auto space-y-6 flex-grow">
+                {bookingStyle && (
+                  <div className="p-3.5 rounded-xl bg-[#d4af37]/12 border border-[#d4af37]/40 flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-[#d4af37] font-semibold block">
+                        Selected Look
+                      </span>
+                      <p className="text-sm font-semibold text-[#FAF7F2] mt-0.5">
+                        {bookingStyle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setBookingStyle(null)}
+                      className="text-[10px] uppercase tracking-wider text-[#a8a192] hover:text-[#FAF7F2] cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                )}
+
                 {/* 1. Select Department */}
                 <div>
                   <label className="block text-xs uppercase tracking-widest text-[#d4af37] font-semibold mb-2">

@@ -93,7 +93,9 @@ interface ShopContextType {
   setIsBookingOpen: (open: boolean) => void;
   bookingDept: 'I' | 'II' | 'III' | null;
   setBookingDept: (dept: 'I' | 'II' | 'III' | null) => void;
-  openBooking: (dept?: 'I' | 'II' | 'III') => void;
+  bookingStyle: string | null;
+  setBookingStyle: (style: string | null) => void;
+  openBooking: (dept?: 'I' | 'II' | 'III', styleName?: string) => void;
   isGiftCardsOpen: boolean;
   setIsGiftCardsOpen: (open: boolean) => void;
   isPolicyOpen: boolean;
@@ -699,9 +701,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [bookingDept, setBookingDept] = useState<'I' | 'II' | 'III' | null>(null);
+  const [bookingStyle, setBookingStyle] = useState<string | null>(null);
 
-  const openBooking = (dept?: 'I' | 'II' | 'III') => {
+  const openBooking = (dept?: 'I' | 'II' | 'III', styleName?: string) => {
     if (dept) setBookingDept(dept);
+    setBookingStyle(styleName ?? null);
     setIsBookingOpen(true);
   };
   const [isGiftCardsOpen, setIsGiftCardsOpen] = useState(false);
@@ -1259,6 +1263,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setIsBookingOpen,
         bookingDept,
         setBookingDept,
+        bookingStyle,
+        setBookingStyle,
         openBooking,
         isGiftCardsOpen,
         setIsGiftCardsOpen,

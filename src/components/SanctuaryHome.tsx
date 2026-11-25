@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
 import { BEAUTY_SERVICES } from '../data/services';
 import { CATEGORIES_META } from '../data/products';
 import { HOMEPAGE_PREVIEW_ITEMS } from '../data/portfolio';
+import { HeroCurvedGallery } from './HeroCurvedGallery';
 import { TestimonialsLoop } from './TestimonialsLoop';
 import { LocationSection } from './LocationSection';
 import { CategoryMarqueeRow } from './CategoryMarqueeRow';
@@ -41,40 +42,121 @@ export const SanctuaryHome: React.FC = () => {
     products,
   } = useShop();
 
-  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [serviceCategory, setServiceCategory] = useState<string>('All');
   const [serviceQuery, setServiceQuery] = useState('');
   const [boutiqueQuery, setBoutiqueQuery] = useState('');
+  const titleContainerRef = useRef<HTMLDivElement>(null);
+  const titleTextRef = useRef<HTMLSpanElement>(null);
+  const tabViewportRef = useRef<HTMLDivElement>(null);
+  const [brandFontSize, setBrandFontSize] = useState<number | null>(null);
+  const [isBrandFillReady, setIsBrandFillReady] = useState(false);
+  const [isBookBtnActive, setIsBookBtnActive] = useState(false);
 
-  const slides = heroConfig.slides && heroConfig.slides.length > 0 ? heroConfig.slides : [];
-
-  // Preload all hero carousel slides in background so transitions are instantaneous
-  useEffect(() => {
-    if (!slides || slides.length === 0) return;
-    slides.forEach((slide) => {
-      if (slide.image) {
-        const img = new Image();
-        img.src = slide.image;
-      }
+  const handleSelectSanctuaryTab = (tab: 'salon' | 'boutique') => {
+    setActiveSanctuaryTab(tab);
+    requestAnimationFrame(() => {
+      tabViewportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-  }, [slides]);
-
-  // Smooth Ken Burns Slideshow Auto-Advance (Yukie Natori NYC Hero Rhythm)
-  useEffect(() => {
-    if (slides.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setHeroSlideIdx((prev) => (prev + 1) % slides.length);
-    }, 5500);
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
-  const safeSlideIdx = slides.length > 0 ? heroSlideIdx % slides.length : 0;
-  const currentSlide = slides[safeSlideIdx] || {
-    id: 'fallback',
-    image: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=1280&q=75',
-    label: 'STYLUX ARENA',
-    caption: 'Hairdressing Atelier & Boutique',
   };
+  const [brandSweep, setBrandSweep] = useState<{ phase: 'enter' | 'exit'; cycle: number }>({
+    phase: 'enter',
+    cycle: 0,
+  });
+
+  const fitBrandTitle = () => {
+    const container = titleContainerRef.current;
+    const textEl = titleTextRef.current;
+    if (!container || !textEl) return;
+
+    const targetWidth = container.clientWidth;
+    if (targetWidth <= 0) return;
+
+    const currentSize = parseFloat(window.getComputedStyle(textEl).fontSize) || 64;
+    const textWidth = textEl.getBoundingClientRect().width;
+    // Inline logo (0.86em) + gap (0.24em) scale proportionally with brandFontSize
+    const logoPlusGap = currentSize * (0.86 + 0.24);
+    const currentRowWidth = logoPlusGap + textWidth;
+
+    if (currentRowWidth > 0) {
+      const nextSize = Math.max(20, Math.min(200, currentSize * (targetWidth / currentRowWidth)));
+      setBrandFontSize((prev) => (prev !== null && Math.abs(prev - nextSize) < 0.4 ? prev : nextSize));
+    }
+  };
+
+  useLayoutEffect(() => {
+    fitBrandTitle();
+  }, []);
+
+  useEffect(() => {
+    const container = titleContainerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    const observer = new ResizeObserver(() => {
+      if (!cancelled) fitBrandTitle();
+    });
+    observer.observe(container);
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) fitBrandTitle();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
+  // Begin the STYLUX ARENA left-to-right fill reveal only after the page & fonts have finished loading
+  useEffect(() => {
+    let cancelled = false;
+    let delayTimer: number | null = null;
+
+    const triggerFill = () => {
+      const fontsReady =
+        typeof document !== 'undefined' && document.fonts?.ready
+          ? document.fonts.ready
+          : Promise.resolve();
+
+      fontsReady.then(() => {
+        if (cancelled) return;
+        delayTimer = window.setTimeout(() => {
+          if (!cancelled) setIsBrandFillReady(true);
+        }, 450);
+      });
+    };
+
+    if (typeof document !== 'undefined' && document.readyState === 'complete') {
+      triggerFill();
+    } else if (typeof window !== 'undefined') {
+      window.addEventListener('load', triggerFill, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      if (delayTimer !== null) clearTimeout(delayTimer);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('load', triggerFill);
+      }
+    };
+  }, []);
+
+  // Continuous 4s interval loop: fill enters left-to-right (S -> A), then exits left-to-right (S -> A), and re-enters
+  useEffect(() => {
+    if (!isBrandFillReady) return;
+
+    const intervalId = window.setInterval(() => {
+      setBrandSweep((prev) =>
+        prev.phase === 'enter'
+          ? { phase: 'exit', cycle: prev.cycle }
+          : { phase: 'enter', cycle: prev.cycle + 1 }
+      );
+    }, 4000);
+
+    return () => clearInterval(intervalId);
+  }, [isBrandFillReady]);
 
   const serviceCategories = ['All', 'Hair Install', 'Customization', 'Styling', 'Lashes & Makeup'];
 
@@ -297,148 +379,186 @@ export const SanctuaryHome: React.FC = () => {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
-  const scrollToShowcase = (tab: 'salon' | 'boutique') => {
-    setActiveSanctuaryTab(tab);
-    window.setTimeout(() => {
-      const el = document.getElementById('sanctuary-showcase');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 60);
-  };
-
   return (
     <div className="w-full pb-24">
       {/* =====================================================================
-          1. YUKIE NATORI-INSPIRED FULL-BLEED HERO OVERLAY + KEN BURNS SLIDESHOW
+          1. BOLD EDITORIAL HERO: CONTINUOUS CURVED GALLERY BACKGROUND + OVERLAY + CENTERED HERO COPY
          ===================================================================== */}
       <section
+        id="hero"
         aria-label="Stylux Arena Hero"
-        className="theme-dark relative -mt-20 pt-28 pb-16 sm:pb-24 min-h-[82vh] lg:min-h-[88vh] flex items-end overflow-hidden border-b border-white/10"
+        className="relative -mt-20 h-[310px] sm:h-[385px] lg:h-[460px] xl:h-[500px] overflow-hidden border-b border-[#d4af37]/20"
+        style={{
+          background:
+            'radial-gradient(ellipse 88% 58% at 50% 22%, rgba(212, 175, 55, 0.17) 0%, rgba(249, 241, 212, 0.36) 40%, rgba(255, 255, 255, 0) 76%), radial-gradient(ellipse 75% 52% at 80% 68%, rgba(212, 175, 55, 0.15) 0%, rgba(255, 255, 255, 0) 74%), linear-gradient(180deg, #ffffff 0%, #fcf8ea 34%, #f7eccb 62%, #fcf9ef 86%, #ffffff 100%)',
+        }}
       >
-        {/* Background Full-Bleed Ken Burns Slideshow */}
-        <div className="absolute inset-0 z-0 overflow-hidden bg-[#0c0c10]">
-          <AnimatePresence mode="sync">
-            <motion.div
-              key={currentSlide.id}
-              initial={{ opacity: 0, scale: 1.0 }}
-              animate={{ opacity: 1, scale: 1.07 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: 1.4, ease: [0.22, 1, 0.36, 1] },
-                scale: { duration: 7.5, ease: 'linear' },
-              }}
-              className="absolute inset-0 w-full h-full"
-            >
-              <img
-                src={currentSlide.image}
-                alt={currentSlide.caption}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="w-full h-full object-cover object-center"
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Atmospheric Minimalist Scrim Overlay for Clean Legibility */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0c0c10]/90 via-[#0c0c10]/55 to-[#0c0c10]/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c10] via-transparent to-[#0c0c10]/50" />
-          {/* Subtle Brand Teal & Gold Ambient Sheen */}
-          <div className="absolute -bottom-24 left-1/4 w-[520px] h-[320px] bg-[#026e73]/20 rounded-full blur-[120px] pointer-events-none" />
+        {/* Background Layer: Continuous Symmetric Curved Scrolling Gallery */}
+        <div className="absolute inset-0 z-0">
+          <HeroCurvedGallery
+            className="h-full"
+            onCardClick={() => navigateTo('portfolio')}
+          />
         </div>
 
-        {/* Hero Overlay Content (Yukie Natori Minimalist Left-Aligned Editorial Rhythm) */}
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16">
-          <div className="max-w-2xl space-y-6">
-            {/* Editorial Headline (Bricolage Grotesque) */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.05 }}
-              className="font-headline text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold tracking-tight leading-[1.05] text-white"
-            >
-              {heroConfig.titleLine1} <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f7dc8d] via-[#d4af37] to-[#e5c158]">
-                {heroConfig.titleHighlight}
-              </span>
-            </motion.h1>
+        {/* Bottom-Focused Cinematic Vignette (keeps top & middle photos completely clear while giving crisp contrast to lower text) */}
+        <div
+          className="pointer-events-none absolute inset-0 z-10"
+          aria-hidden="true"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(12, 12, 16, 0) 0%, rgba(12, 12, 16, 0) 36%, rgba(12, 12, 16, 0.28) 56%, rgba(12, 12, 16, 0.68) 78%, rgba(12, 12, 16, 0.86) 100%)',
+          }}
+        />
 
-            {/* Clear Everyday Description (Public Sans) */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.15 }}
-              className="font-body text-sm sm:text-base lg:text-lg text-white/85 leading-relaxed max-w-xl font-normal"
+        {/* Foreground Content Layer: Top STYLUX ARENA + Lower-Centered Hero Copy & CTAs */}
+        <div className="pointer-events-none relative z-20 h-full w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-10 pt-3 sm:pt-4 lg:pt-5 xl:pt-6 pb-4 sm:pb-6 lg:pb-7 flex flex-col justify-between">
+          {/* Top of Hero: Inline Borderless Logo + High-Contrast Serif STYLUX ARENA with Left-to-Right Fill Animation */}
+          <div className="w-full shrink-0 select-none">
+            <div
+              ref={titleContainerRef}
+              style={
+                brandFontSize
+                  ? { gap: `${(brandFontSize * 0.24).toFixed(2)}px` }
+                  : undefined
+              }
+              className="w-full flex items-center justify-between gap-2 sm:gap-5"
             >
-              {heroConfig.subtitle}
-            </motion.p>
+              <img
+                src="/stylux-logo.png"
+                alt="Stylux Arena Logo"
+                style={
+                  brandFontSize
+                    ? {
+                        width: `${(brandFontSize * 0.86).toFixed(2)}px`,
+                        height: `${(brandFontSize * 0.86).toFixed(2)}px`,
+                      }
+                    : undefined
+                }
+                className="w-[7vw] h-[7vw] shrink-0 object-contain"
+              />
 
-            {/* Signature Yukie Natori Circular Arrow CTA + Liquid Glass Boutique Pill */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.25 }}
-              className="pt-2 flex flex-wrap items-center gap-4 sm:gap-5"
-            >
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                  'Hello Stylux Arena! I would like to book a hair session.'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3.5 pr-6 pl-1.5 py-1.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] border border-[#f5d77f]/60 transition-all duration-300 shadow-[0_10px_32px_rgba(212,175,55,0.45)] hover:-translate-y-0.5"
-              >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#121216] shadow-sm transition-transform duration-300 group-hover:scale-105">
-                  <ArrowRight className="w-4 h-4 stroke-[2.4]" />
+              <div className="relative inline-block">
+                {/* Base Outline Layer (immediately visible on load, no fill) */}
+                <span
+                  ref={titleTextRef}
+                  aria-hidden="true"
+                  style={brandFontSize ? { fontSize: `${brandFontSize}px` } : undefined}
+                  className="block font-luxury-serif font-black uppercase tracking-[0.12em] leading-[0.95] text-[7.8vw] whitespace-nowrap text-transparent [-webkit-text-stroke:1.2px_#b88a14] sm:[-webkit-text-stroke:1.75px_#b88a14]"
+                >
+                  STYLUX ARENA
                 </span>
-                <div className="flex flex-col text-left">
-                  <span className="text-xs sm:text-sm font-extrabold tracking-wide text-[#121216]">
-                    {heroConfig.primaryCtaLabel}
-                  </span>
-                  <span className="text-[10px] font-mono font-semibold text-[#121216]/80 uppercase tracking-wider">
-                    {heroConfig.primaryCtaSubLabel}
-                  </span>
-                </div>
-              </a>
 
-              <button
-                type="button"
-                onClick={() => scrollToShowcase('salon')}
-                className="inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-3.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white hover:border-[#d4af37]/60 hover:bg-white/5 transition-all cursor-pointer"
-              >
-                See Hair Styles
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToShowcase('boutique')}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white hover:border-[#d4af37]/60 hover:bg-white/5 transition-all cursor-pointer"
-              >
-                <Gem className="w-3.5 h-3.5 text-[#d4af37]" />
-                <span>Shop Products</span>
-              </button>
-            </motion.div>
+                {/* Animated Left-to-Right Fill Reveal Layer (continuous 4s enter/exit loop from S across to A) */}
+                <motion.span
+                  key={brandSweep.cycle}
+                  initial={{ clipPath: 'inset(0 100% 0 0)' }}
+                  animate={{
+                    clipPath: !isBrandFillReady
+                      ? 'inset(0 100% 0 0)'
+                      : brandSweep.phase === 'enter'
+                      ? 'inset(0 0% 0 0)'
+                      : 'inset(0 0% 0 100%)',
+                  }}
+                  transition={{ duration: 2.8, ease: [0.32, 0.08, 0.24, 1] }}
+                  style={brandFontSize ? { fontSize: `${brandFontSize}px` } : undefined}
+                  className="absolute inset-0 block font-luxury-serif font-black uppercase tracking-[0.12em] leading-[0.95] text-[7.8vw] whitespace-nowrap bg-gradient-to-b from-[#dbb63e] via-[#c99b1e] to-[#b28410] bg-clip-text text-transparent drop-shadow-[0_4px_20px_rgba(212,175,55,0.16)]"
+                >
+                  STYLUX ARENA
+                </motion.span>
+              </div>
+            </div>
           </div>
 
-          {/* Bottom Right: Slideshow Progress Indicators */}
-          <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3 font-mono text-[11px] tracking-widest text-white/75">
-              <span className="text-[#d4af37] font-semibold">{currentSlide.label}</span>
-              <span className="text-white/30">•</span>
-              <span className="text-white/80">{currentSlide.caption}</span>
-            </div>
+          {/* Lower-Center of Hero: Headline, Description & Action Buttons positioned below portrait faces */}
+          <div className="mt-auto flex flex-col items-center justify-end text-center px-1 sm:px-4">
+            <div className="max-w-3xl mx-auto flex flex-col items-center">
+              <div className="flex flex-col items-center space-y-2 sm:space-y-2.5 lg:space-y-3">
+                {/* Editorial Headline (Bricolage Grotesque) */}
+                <motion.h1
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.05 }}
+                  className="font-headline text-[1.45rem] sm:text-[2.2rem] lg:text-[2.7rem] xl:text-[3.1rem] font-extrabold tracking-tight leading-[1.06] text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.75),0_1px_3px_rgba(0,0,0,0.85)]"
+                >
+                  {heroConfig.titleLine1}{' '}
+                  <span className="text-[#d4af37] [text-shadow:0_2px_14px_rgba(0,0,0,0.78),0_1px_3px_rgba(0,0,0,0.85)]">
+                    {heroConfig.titleHighlight}
+                  </span>
+                </motion.h1>
 
-            <div className="flex items-center gap-2">
-              {slides.map((s, idx) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setHeroSlideIdx(idx)}
-                  aria-label={`Show hero slide ${idx + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === safeSlideIdx ? 'w-8 bg-[#d4af37]' : 'w-2.5 bg-white/30 hover:bg-white/55'
+                {/* Clear Everyday Description (Public Sans, crisp white ink with shadow) */}
+                <motion.p
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.14 }}
+                  className="font-body text-[12px] sm:text-[13px] lg:text-[15px] text-white/95 leading-[1.4] sm:leading-relaxed max-w-[320px] sm:max-w-lg lg:max-w-xl font-normal line-clamp-2 sm:line-clamp-none [text-shadow:0_2px_12px_rgba(0,0,0,0.85),0_1px_2px_rgba(0,0,0,0.9)]"
+                >
+                  {heroConfig.subtitle}
+                </motion.p>
+              </div>
+
+              {/* Signature Circular Arrow CTA + Transparent Glass Pills (Mobile shows only Book a Session with extra gutter) */}
+              <motion.div
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.22 }}
+                className="pointer-events-auto mt-4 sm:mt-4 lg:mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5"
+              >
+                <a
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                    'Hello Stylux Arena! I would like to book a hair session.'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onMouseEnter={() => setIsBookBtnActive(true)}
+                  onMouseLeave={() => setIsBookBtnActive(false)}
+                  onPointerDown={() => setIsBookBtnActive(true)}
+                  onPointerCancel={() => setIsBookBtnActive(false)}
+                  onClick={(e) => {
+                    setIsBookBtnActive(true);
+                    if (e.detail === 0 || (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches)) {
+                      window.setTimeout(() => setIsBookBtnActive(false), 750);
+                    }
+                  }}
+                  className={`group inline-flex items-center justify-between gap-2.5 sm:gap-3.5 h-[46px] sm:h-[54px] min-w-[152px] sm:min-w-[196px] rounded-full border transition-all duration-300 ${
+                    isBookBtnActive
+                      ? 'flex-row-reverse pl-5 sm:pl-6 pr-1.5 bg-black border-[#d4af37] shadow-[0_10px_28px_rgba(0,0,0,0.5)] -translate-y-0.5'
+                      : 'flex-row pl-1.5 pr-5 sm:pr-6 bg-[#d4af37] border-[#b28410]/45 shadow-[0_10px_28px_rgba(212,175,55,0.38)]'
                   }`}
-                />
-              ))}
+                >
+                  <motion.span
+                    layout
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`grid h-8 w-8 sm:h-10 sm:w-10 place-items-center rounded-full shadow-sm transition-colors duration-300 ${
+                      isBookBtnActive
+                        ? 'bg-[#d4af37] text-[#121216]'
+                        : 'bg-white text-[#121216]'
+                    }`}
+                  >
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.4]" />
+                  </motion.span>
+                  <motion.span
+                    layout
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-colors duration-300 ${
+                      isBookBtnActive
+                        ? 'text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)]'
+                        : 'text-[#121216]'
+                    }`}
+                  >
+                    {heroConfig.primaryCtaLabel}
+                  </motion.span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => navigateTo('portfolio')}
+                  className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/[0.08] backdrop-blur-md h-[46px] sm:h-[54px] min-w-[152px] sm:min-w-[196px] px-5 sm:px-6 text-xs sm:text-sm font-extrabold tracking-wide text-white hover:border-[#d4af37] hover:bg-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),inset_0_-1px_1px_rgba(212,175,55,0.22),0_6px_20px_rgba(0,0,0,0.28)] transition-all cursor-pointer [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
+                >
+                  About Us
+                </button>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -470,7 +590,7 @@ export const SanctuaryHome: React.FC = () => {
             <button
               role="tab"
               aria-selected={activeSanctuaryTab === 'salon'}
-              onClick={() => setActiveSanctuaryTab('salon')}
+              onClick={() => handleSelectSanctuaryTab('salon')}
               className={`relative flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 activeSanctuaryTab === 'salon'
                   ? 'text-[#121216]'
@@ -488,14 +608,14 @@ export const SanctuaryHome: React.FC = () => {
               )}
               <span className="relative z-10 flex items-center gap-2">
                 <Scissors className="w-4 h-4" />
-                <span>Hairdressing Atelier</span>
+                <span>Hairdressing</span>
               </span>
             </button>
 
             <button
               role="tab"
               aria-selected={activeSanctuaryTab === 'boutique'}
-              onClick={() => setActiveSanctuaryTab('boutique')}
+              onClick={() => handleSelectSanctuaryTab('boutique')}
               className={`relative flex items-center justify-center gap-2.5 px-5 sm:px-8 py-3 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                 activeSanctuaryTab === 'boutique'
                   ? 'text-[#121216]'
@@ -513,7 +633,7 @@ export const SanctuaryHome: React.FC = () => {
               )}
               <span className="relative z-10 flex items-center gap-2">
                 <Gem className="w-4 h-4" />
-                <span>Curated Boutique</span>
+                <span>Boutique</span>
               </span>
             </button>
           </div>
@@ -523,7 +643,8 @@ export const SanctuaryHome: React.FC = () => {
       {/* =====================================================================
           3. DYNAMIC TAB VIEWPORT (HAIRDRESSING ATELIER VS CURATED BOUTIQUE)
          ===================================================================== */}
-      <AnimatePresence mode="wait">
+      <div ref={tabViewportRef} id="sanctuary-content" className="scroll-mt-24">
+        <AnimatePresence mode="wait">
         {activeSanctuaryTab === 'salon' ? (
           <motion.div
             key="tab-salon"
@@ -771,7 +892,8 @@ export const SanctuaryHome: React.FC = () => {
             {renderBoutiqueShowcase()}
           </motion.div>
         )}
-      </AnimatePresence>
+        </AnimatePresence>
+      </div>
 
       {/* =====================================================================
           4. TESTIMONIALS LOOP (OPPOSING DUAL-ROW CLIENT REVIEWS MARQUEE)

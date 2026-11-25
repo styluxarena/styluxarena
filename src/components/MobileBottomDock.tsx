@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
 import { Scissors, Search, Calendar, Gem, ShoppingBag } from 'lucide-react';
@@ -14,18 +14,39 @@ export const MobileBottomDock: React.FC = () => {
     setActiveSanctuaryTab,
     currentView,
     navigateTo,
-    theme,
   } = useShop();
 
-  const isLight = theme === 'light';
   const [isHidden, setIsHidden] = useState(false);
+  const reappearTimerRef = useRef<number | null>(null);
   const { scrollY } = useScroll();
+
+  const clearReappearTimer = () => {
+    if (reappearTimerRef.current !== null) {
+      window.clearTimeout(reappearTimerRef.current);
+      reappearTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearReappearTimer();
+  }, []);
+
+  useEffect(() => {
+    clearReappearTimer();
+    setIsHidden(false);
+  }, [currentView]);
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     const prev = scrollY.getPrevious() ?? 0;
     if (latest > 80 && latest > prev + 4) {
       setIsHidden(true);
+      clearReappearTimer();
+      reappearTimerRef.current = window.setTimeout(() => {
+        setIsHidden(false);
+        reappearTimerRef.current = null;
+      }, 3000);
     } else if (latest < prev - 4 || latest <= 80) {
+      clearReappearTimer();
       setIsHidden(false);
     }
   });
@@ -55,21 +76,17 @@ export const MobileBottomDock: React.FC = () => {
       }`}
     >
       <div
-        className={`liquid-glass rounded-2xl px-2 py-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)] border ${
-          isLight ? 'border-black/15' : 'border-white/20'
-        }`}
+        className="rounded-2xl px-2 py-1.5 bg-[#121216]/82 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_36px_rgba(0,0,0,0.45)] border border-white/20"
       >
         <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
           {/* 1. Hair Styles */}
           <button
             type="button"
             onClick={handleGoSalon}
-            className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
+            className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer text-white ${
               currentView === 'home' && activeSanctuaryTab === 'salon'
-                ? 'text-[#d4af37]'
-                : isLight
-                ? 'text-[#17161a] hover:text-[#997b25]'
-                : 'text-white hover:text-[#d4af37]'
+                ? 'bg-white/15 ring-1 ring-white/25'
+                : 'hover:bg-white/10'
             }`}
           >
             <Scissors className="w-5 h-5 mb-0.5 stroke-[2.4]" />
@@ -80,9 +97,7 @@ export const MobileBottomDock: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
-              isLight ? 'text-[#17161a] hover:text-[#997b25]' : 'text-white hover:text-[#d4af37]'
-            }`}
+            className="min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer text-white hover:bg-white/10"
           >
             <Search className="w-5 h-5 mb-0.5 stroke-[2.4]" />
             <span className="text-[10px] font-bold tracking-tight">Find</span>
@@ -103,12 +118,10 @@ export const MobileBottomDock: React.FC = () => {
           <button
             type="button"
             onClick={handleGoBoutique}
-            className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
+            className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer text-white ${
               currentView === 'home' && activeSanctuaryTab === 'boutique'
-                ? 'text-[#d4af37]'
-                : isLight
-                ? 'text-[#17161a] hover:text-[#997b25]'
-                : 'text-white hover:text-[#d4af37]'
+                ? 'bg-white/15 ring-1 ring-white/25'
+                : 'hover:bg-white/10'
             }`}
           >
             <Gem className="w-5 h-5 mb-0.5 stroke-[2.4]" />
@@ -119,12 +132,10 @@ export const MobileBottomDock: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
-              isLight ? 'text-[#17161a] hover:text-[#997b25]' : 'text-white hover:text-[#d4af37]'
-            }`}
+            className="relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer text-white hover:bg-white/10"
           >
             <div className="relative">
-              <ShoppingBag className="w-5 h-5 mb-0.5 stroke-[2.4] text-[#d4af37]" />
+              <ShoppingBag className="w-5 h-5 mb-0.5 stroke-[2.4]" />
               {cartCount > 0 && (
                 <span className="absolute -top-1.5 -right-2.5 w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[9px] font-extrabold flex items-center justify-center font-mono">
                   {cartCount}

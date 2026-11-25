@@ -21,6 +21,7 @@ import { MobileBottomDock } from './components/MobileBottomDock';
 import { ToastContainer } from './components/ToastContainer';
 import { SearchModal } from './components/SearchModal';
 import { Footer } from './components/Footer';
+import { GlobalWaterRipple } from './components/GlobalWaterRipple';
 import { pageVariants } from './utils/motion';
 
 const ScrollProgressBar: React.FC = () => {
@@ -99,7 +100,63 @@ const MainContent: React.FC = () => {
 };
 
 const AppShell: React.FC = () => {
-  const { theme } = useShop();
+  const {
+    theme,
+    selectedProduct,
+    isCartOpen,
+    isCheckoutOpen,
+    isWishlistOpen,
+    isSearchOpen,
+    isAuthOpen,
+    isOrdersOpen,
+    isBookingOpen,
+    isGiftCardsOpen,
+    isPolicyOpen,
+    isContactOpen,
+  } = useShop();
+
+  const hasOpenOverlay = Boolean(
+    selectedProduct ||
+      isCartOpen ||
+      isCheckoutOpen ||
+      isWishlistOpen ||
+      isSearchOpen ||
+      isAuthOpen ||
+      isOrdersOpen ||
+      isBookingOpen ||
+      isGiftCardsOpen ||
+      isPolicyOpen ||
+      isContactOpen
+  );
+
+  // Lock background page scroll whenever any modal/drawer is open so inner overscroll never scrolls the page behind
+  useEffect(() => {
+    if (!hasOpenOverlay) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevHtmlOverscroll = html.style.overscrollBehavior;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyOverscroll = body.style.overscrollBehavior;
+    const prevBodyPaddingRight = body.style.paddingRight;
+
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+    html.style.overflow = 'hidden';
+    html.style.overscrollBehavior = 'none';
+    body.style.overflow = 'hidden';
+    body.style.overscrollBehavior = 'none';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      html.style.overscrollBehavior = prevHtmlOverscroll;
+      body.style.overflow = prevBodyOverflow;
+      body.style.overscrollBehavior = prevBodyOverscroll;
+      body.style.paddingRight = prevBodyPaddingRight;
+    };
+  }, [hasOpenOverlay]);
 
   return (
     <div
@@ -153,6 +210,7 @@ const AppShell: React.FC = () => {
       <WhatsAppChatButton />
       <MobileBottomDock />
       <ToastContainer />
+      <GlobalWaterRipple />
     </div>
   );
 };

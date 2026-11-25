@@ -52,10 +52,30 @@ export const Navbar: React.FC = () => {
   const [isUtilityDrawerOpen, setIsUtilityDrawerOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
+  const [isMobileScrollHidden, setIsMobileScrollHidden] = useState(false);
   const { scrollY } = useScroll();
 
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   useMotionValueEvent(scrollY, 'change', (latest) => {
+    const prev = scrollY.getPrevious() ?? 0;
     setIsScrolled(latest > 28);
+
+    if (latest > 80 && latest > prev + 4) {
+      setIsMobileScrollHidden(true);
+    } else if (latest < prev - 4 || latest <= 80) {
+      setIsMobileScrollHidden(false);
+    }
+
     const heroEl = document.getElementById('hero');
     if (heroEl) {
       const rect = heroEl.getBoundingClientRect();
@@ -67,6 +87,7 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     setIsPastHero(false);
+    setIsMobileScrollHidden(false);
   }, [currentView]);
 
   // Close utility drawer on Escape key
@@ -90,14 +111,6 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     {
-      label: 'Home',
-      action: () => {
-        setActiveSanctuaryTab('salon');
-        handleNavClick('home');
-      },
-      isActive: currentView === 'home' && !isPastHero && activeSanctuaryTab === 'salon',
-    },
-    {
       label: 'Hair Styles',
       action: () => {
         setActiveSanctuaryTab('salon');
@@ -120,15 +133,27 @@ export const Navbar: React.FC = () => {
     },
   ];
 
+  const isOverBrightHero = currentView === 'home' && !isPastHero;
+  const hiddenOnMobile = isMobile && isMobileScrollHidden && !isUtilityDrawerOpen;
+  const shouldShowHeader = (currentView !== 'home' || isScrolled) && !hiddenOnMobile;
   const showStickyBookCta = isPastHero || currentView === 'portfolio';
-  // Keep nav links crisp white over the dark hero on both modes; switch to dark ink once scrolled past hero in Light Mode
-  const useDarkHeaderInk = theme === 'light' && (currentView !== 'home' || isPastHero);
+  // Keep nav links crisp dark ink over the bright hero on both modes; once scrolled past hero, follow active theme
+  const useDarkHeaderInk = isOverBrightHero || theme === 'light';
 
   return (
-    <header className="sticky top-0 z-50 w-full px-3 sm:px-6 lg:px-10 pt-3 pb-1 pointer-events-none">
+    <header
+      aria-hidden={!shouldShowHeader}
+      className={`sticky top-0 z-50 w-full px-3 sm:px-6 lg:px-10 pt-3 pb-1 pointer-events-none transition-[opacity,transform,visibility] duration-300 ease-out ${
+        shouldShowHeader ? 'opacity-100 translate-y-0 visible' : 'opacity-0 -translate-y-4 invisible'
+      }`}
+    >
       {/* Floating Andicloud-Inspired See-Through Liquid Glass Pill Header */}
       <div
-        className={`pointer-events-auto max-w-[1440px] mx-auto rounded-full liquid-glass-header transition-all duration-300 px-4 sm:px-6 flex items-center justify-between gap-4 ${
+        className={`${
+          shouldShowHeader ? 'pointer-events-auto' : 'pointer-events-none'
+        } max-w-[1440px] mx-auto rounded-full liquid-glass-header ${
+          isOverBrightHero ? 'liquid-glass-header-bright' : ''
+        } transition-all duration-300 px-4 sm:px-6 flex items-center justify-between gap-4 ${
           isScrolled ? 'h-14 shadow-[0_8px_24px_rgba(0,0,0,0.16)]' : 'h-16 shadow-[0_4px_16px_rgba(0,0,0,0.1)]'
         }`}
       >
@@ -139,7 +164,13 @@ export const Navbar: React.FC = () => {
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-left cursor-pointer group whitespace-nowrap"
         >
-          <div className="w-9 h-9 rounded-full bg-white/[0.06] border border-[#d4af37]/30 flex items-center justify-center p-1.5 group-hover:border-[#d4af37]/70 transition-colors">
+          <div
+            className={`w-9 h-9 rounded-full border flex items-center justify-center p-1.5 group-hover:border-[#d4af37]/70 transition-colors ${
+              useDarkHeaderInk
+                ? 'bg-[#121216]/[0.04] border-[#d4af37]/45'
+                : 'bg-white/[0.06] border-[#d4af37]/30'
+            }`}
+          >
             <img
               src="/stylux-logo.png"
               alt="Stylux Arena Monogram"
@@ -147,10 +178,20 @@ export const Navbar: React.FC = () => {
             />
           </div>
           <div className="flex flex-col leading-none">
-            <span className="font-headline text-sm sm:text-base tracking-[0.16em] uppercase font-extrabold transition-colors text-[#d4af37] group-hover:text-[#e5c158]">
+            <span
+              className={`font-headline text-sm sm:text-base tracking-[0.16em] uppercase font-extrabold transition-colors ${
+                useDarkHeaderInk
+                  ? 'text-[#b58712] group-hover:text-[#946e0b]'
+                  : 'text-[#d4af37] group-hover:text-[#e5c158]'
+              }`}
+            >
               STYLUX
             </span>
-            <span className="font-body text-[9px] tracking-[0.34em] uppercase font-semibold text-[#d4af37] mt-0.5">
+            <span
+              className={`font-body text-[9px] tracking-[0.34em] uppercase font-semibold mt-0.5 ${
+                useDarkHeaderInk ? 'text-[#b58712]' : 'text-[#d4af37]'
+              }`}
+            >
               ARENA
             </span>
           </div>

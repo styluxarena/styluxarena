@@ -1,7 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
 import { PORTFOLIO_ITEMS, PortfolioItem } from '../data/portfolio';
+import { HERO_STACK_ITEMS } from '../data/heroStack';
+import { AboutHeroStack } from './AboutHeroStack';
+import { VideoStatusWall } from './VideoStatusWall';
 import {
   bentoTileVariants,
   staggerContainerVariants,
@@ -21,14 +25,13 @@ import {
   Maximize2,
   ArrowLeft,
   Sparkles,
-  Camera,
-  Film,
-  Scissors,
   MessageCircle,
-  ShoppingBag,
-  CheckCircle2,
   ArrowRight,
+  Calendar,
 } from 'lucide-react';
+
+const PORTFOLIO_VIDEOS = PORTFOLIO_ITEMS.filter((item) => item.type === 'video');
+const PORTFOLIO_PHOTOS = PORTFOLIO_ITEMS.filter((item) => item.type === 'image');
 
 export interface LightboxProps {
   item: PortfolioItem | null;
@@ -37,6 +40,7 @@ export interface LightboxProps {
   onPrev?: () => void;
   currentIndex?: number;
   totalCount?: number;
+  disableLayoutId?: boolean;
 }
 
 export const PortfolioLightboxModal: React.FC<LightboxProps> = ({
@@ -46,26 +50,40 @@ export const PortfolioLightboxModal: React.FC<LightboxProps> = ({
   onPrev,
   currentIndex,
   totalCount,
+  disableLayoutId = false,
 }) => {
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
+  const { openBooking } = useShop();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
+    if (!item) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowRight' && onNext) onNext();
       if (e.key === 'ArrowLeft' && onPrev) onPrev();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, onNext, onPrev]);
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [item, onClose, onNext, onPrev]);
 
   if (!item) return null;
 
-  return (
+  const whatsappBookingMessage = `Hello Stylux Arena! I would like to book a session for "${item.title}" (${item.subtitle}${
+    item.practitioner ? ` · ${item.practitioner}` : ''
+  }).`;
+
+  const modalContent = (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-2 sm:p-6 lg:p-10">
+      <div className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain flex items-center justify-center p-2 sm:p-6 lg:p-10">
         {/* Backdrop Overlay with deep blur */}
         <motion.div
           variants={backdropVariants}
@@ -79,7 +97,7 @@ export const PortfolioLightboxModal: React.FC<LightboxProps> = ({
 
         {/* Modal Content with shared layoutId & Liquid Neomorphic Glass */}
         <motion.div
-          layoutId={`portfolio-card-${item.id}`}
+          layoutId={disableLayoutId ? undefined : `portfolio-card-${item.id}`}
           variants={modalVariants}
           initial="hidden"
           animate="visible"
@@ -175,19 +193,45 @@ export const PortfolioLightboxModal: React.FC<LightboxProps> = ({
             )}
           </div>
 
-          {/* Modal Footer Description */}
-          <div className="p-4 sm:p-5 border-t border-white/10 bg-white/[0.02] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <p className="text-[#8a8474] font-light max-w-2xl leading-relaxed">
-              {item.description}
-            </p>
-            <span className="text-[11px] uppercase tracking-wider text-[#d4af37] font-semibold whitespace-nowrap">
-              Private Atelier Archive
-            </span>
+          {/* Modal Footer Description & Booking Actions */}
+          <div className="p-4 sm:p-5 border-t border-white/10 bg-white/[0.02] flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+            <div className="space-y-1 max-w-2xl">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#d4af37] font-semibold block">
+                {item.subtitle} &bull; {item.practitioner}
+              </span>
+              <p className="text-[#d0c5af] font-light leading-relaxed">
+                {item.description}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href={`https://wa.me/2347030343722?text=${encodeURIComponent(whatsappBookingMessage)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-[11px] uppercase tracking-wider shadow-[0_4px_16px_rgba(212,175,55,0.3)] transition-all"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Book on WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  openBooking('I', item.title);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full liquid-glass-control text-[#FAF7F2] font-semibold text-[11px] uppercase tracking-wider cursor-pointer"
+              >
+                <Calendar className="w-3.5 h-3.5 text-[#d4af37]" />
+                <span>In-App Booking</span>
+              </button>
+            </div>
           </div>
         </motion.div>
       </div>
     </AnimatePresence>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : null;
 };
 
 interface BentoTileProps {
@@ -197,19 +241,17 @@ interface BentoTileProps {
 }
 
 const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
+  const { theme } = useShop();
+  const isLight = theme === 'light';
   const isVideo = item.type === 'video';
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
 
-  // Spacious, Uncluttered 3-Column Bento Grid Span Logic:
-  // - Large hero showcase (2 cols, 2 rows): index 0, or every 8th item if video
-  // - Wide horizontal showcase (2 cols, 1 row): videos with wide presence
-  // - Tall vertical portrait showcase (1 col, 2 rows): select editorial images
-  // - Standard showcase (1 col, 1 row): clean, breathable 420px tall frame
-  const isHero = index === 0 || (isVideo && index % 10 === 6);
-  const isWide = !isHero && isVideo && index % 3 === 0;
-  const isTall = !isHero && !isWide && !isVideo && (index % 7 === 1 || index % 11 === 4);
+  // Balanced Asymmetric 3-Column Bento Grid Span Logic for Photos & Videos:
+  const isHero = index === 0 || (!isVideo && index % 9 === 0) || (isVideo && index % 10 === 6);
+  const isWide = !isHero && ((isVideo && index % 3 === 0) || (!isVideo && index % 7 === 4));
+  const isTall = !isHero && !isWide && !isVideo && (index % 5 === 2 || index % 11 === 4);
 
   const spanClasses = isHero
     ? 'col-span-1 md:col-span-2 row-span-2'
@@ -327,7 +369,11 @@ const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
             </div>
           </div>
         ) : (
-          <div className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#0c0c0f]">
+          <div
+            className={`relative w-full h-full flex items-center justify-center overflow-hidden ${
+              isLight ? 'bg-neutral-100' : 'bg-[#0c0c0f]'
+            }`}
+          >
             <img
               src={item.src}
               alt={item.title}
@@ -335,7 +381,13 @@ const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
               decoding="async"
               className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-103"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/30 to-transparent pointer-events-none" />
+            <div
+              className={`absolute inset-0 pointer-events-none ${
+                isLight
+                  ? 'bg-gradient-to-t from-black/15 via-transparent to-transparent'
+                  : 'bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/30 to-transparent'
+              }`}
+            />
 
             <div className="absolute top-4 left-4 liquid-glass-control px-3 py-1 rounded-full text-[9px] uppercase tracking-widest text-[#FAF7F2] font-semibold shadow-sm z-20">
               Archive #{index + 1}
@@ -351,26 +403,57 @@ const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
       </div>
 
       {/* Bento Bottom Information Overlay */}
-      <div className="relative z-10 p-6 bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/95 to-transparent flex flex-col justify-end">
+      <div
+        className={`relative z-10 p-6 flex flex-col justify-end transition-colors ${
+          isLight
+            ? 'bg-white border-t border-black/8'
+            : 'theme-dark bg-gradient-to-t from-[#0e0e12] via-[#0e0e12]/95 to-transparent'
+        }`}
+      >
         <div>
-          <span className="text-[10px] uppercase tracking-wider text-[#d4af37] font-semibold block mb-1">
+          <span
+            className={`text-[10px] uppercase tracking-wider font-semibold block mb-1 ${
+              isLight ? 'text-[#997b25]' : 'text-[#d4af37]'
+            }`}
+          >
             {item.subtitle}
           </span>
-          <h3 className={`font-headline ${isHero ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'} text-[#FAF7F2] font-normal group-hover:text-[#d4af37] transition-colors leading-snug mb-1.5 line-clamp-1`}>
+          <h3
+            className={`font-headline ${isHero ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'} font-normal transition-colors leading-snug mb-1.5 line-clamp-1 ${
+              isLight
+                ? 'text-[#121216] group-hover:text-[#997b25]'
+                : 'text-[#FAF7F2] group-hover:text-[#d4af37]'
+            }`}
+          >
             {item.title}
           </h3>
           {(isHero || isWide) && (
-            <p className="text-xs text-[#8a8474] font-light leading-relaxed line-clamp-2 mb-3">
+            <p
+              className={`text-xs font-light leading-relaxed line-clamp-2 mb-3 ${
+                isLight ? 'text-[#524e45]' : 'text-white/75'
+              }`}
+            >
               {item.description}
             </p>
           )}
         </div>
 
-        <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
-          <span className="text-[#8a8474] font-light">
-            By <strong className="text-[#FAF7F2] font-medium">{item.practitioner}</strong>
+        <div
+          className={`pt-3 border-t flex items-center justify-between text-[11px] ${
+            isLight ? 'border-black/10' : 'border-white/15'
+          }`}
+        >
+          <span className={`font-light ${isLight ? 'text-[#524e45]' : 'text-white/75'}`}>
+            By{' '}
+            <strong className={`font-medium ${isLight ? 'text-[#121216]' : 'text-white'}`}>
+              {item.practitioner}
+            </strong>
           </span>
-          <span className="text-[10px] uppercase tracking-widest text-[#d4af37] font-semibold group-hover:translate-x-0.5 transition-transform">
+          <span
+            className={`text-[10px] uppercase tracking-widest font-semibold group-hover:translate-x-0.5 transition-transform ${
+              isLight ? 'text-[#997b25]' : 'text-[#d4af37]'
+            }`}
+          >
             View Details
           </span>
         </div>
@@ -379,28 +462,43 @@ const BentoTile: React.FC<BentoTileProps> = ({ item, index, onSelect }) => {
   );
 };
 
+type LightboxSelection =
+  | { source: 'photos'; index: number }
+  | { source: 'hero'; index: number }
+  | null;
+
 export const PortfolioPage: React.FC = () => {
   const { navigateTo } = useShop();
-  const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxSelection>(null);
 
-  const selectedItem = selectedItemIndex !== null ? PORTFOLIO_ITEMS[selectedItemIndex] : null;
+  const activeItems =
+    lightbox?.source === 'hero'
+      ? HERO_STACK_ITEMS
+      : PORTFOLIO_PHOTOS;
+  const selectedItem = lightbox !== null ? activeItems[lightbox.index] ?? null : null;
 
   const handleNext = () => {
-    if (selectedItemIndex !== null) {
-      setSelectedItemIndex((selectedItemIndex + 1) % PORTFOLIO_ITEMS.length);
+    if (lightbox !== null) {
+      setLightbox({
+        source: lightbox.source,
+        index: (lightbox.index + 1) % activeItems.length,
+      });
     }
   };
 
   const handlePrev = () => {
-    if (selectedItemIndex !== null) {
-      setSelectedItemIndex((selectedItemIndex - 1 + PORTFOLIO_ITEMS.length) % PORTFOLIO_ITEMS.length);
+    if (lightbox !== null) {
+      setLightbox({
+        source: lightbox.source,
+        index: (lightbox.index - 1 + activeItems.length) % activeItems.length,
+      });
     }
   };
 
   return (
     <div className="w-full min-h-screen">
-      {/* About Stylux Arena Hero & Customer Guide */}
-      <section className="w-full pt-12 pb-16 border-b border-white/10 relative overflow-hidden">
+      {/* 1. About Stylux Arena Intro & Quick Metrics (Moved to Top) */}
+      <section className="w-full pt-10 sm:pt-14 pb-10 sm:pb-14 border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16">
           {/* Breadcrumb / Back Navigation */}
           <motion.button
@@ -413,164 +511,164 @@ export const PortfolioPage: React.FC = () => {
             <span>Back to Home</span>
           </motion.button>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pb-12 border-b border-white/10">
-            <div className="lg:col-span-7 space-y-5">
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#d4af37] font-semibold flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>About Stylux Arena</span>
-              </span>
-              <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
-                A Hairdressing Salon &amp; Boutique Built Around You.
-              </h1>
-              <p className="font-body text-sm sm:text-base lg:text-lg opacity-80 leading-relaxed max-w-2xl">
-                Stylux Arena brings together professional hair care and curated personal style in one simple platform. Whether you need a clean wig install, silk press, or custom braiding—or want to pick up fine jewelry, watches, bags, and outfits to match your look—we make it effortless to browse, price in Naira (₦), and book or shop right from your phone.
-              </p>
+          <div className="max-w-3xl space-y-5">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#d4af37] font-semibold flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>About Stylux Arena</span>
+            </span>
 
-              <div className="pt-2 flex flex-wrap gap-3">
-                <a
-                  href={`https://wa.me/2347030343722?text=${encodeURIComponent('Hello Stylux Arena! I would like to book a hair session.')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider shadow-[0_6px_20px_rgba(212,175,55,0.3)] transition-all"
-                >
-                  <span>Book a Session</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => navigateTo('home', 'sanctuary-salon')}
-                  className="liquid-glass rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-white/15 transition-all"
-                >
-                  See Hair Styles
-                </button>
-              </div>
-            </div>
+            <h1 className="font-headline text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+              A Hairdressing Salon &amp; Boutique Built Around You.
+            </h1>
 
-            {/* Quick Metrics Bar */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              <div className="liquid-glass rounded-3xl p-6 space-y-2">
-                <Scissors className="w-5 h-5 text-[#d4af37]" />
-                <div className="font-headline text-2xl font-bold">Hair First</div>
-                <p className="text-xs opacity-70 leading-relaxed">
-                  Lace melts, custom wigs, silk press, braids &amp; beauty grooming.
-                </p>
-              </div>
-              <div className="liquid-glass rounded-3xl p-6 space-y-2">
-                <ShoppingBag className="w-5 h-5 text-[#d4af37]" />
-                <div className="font-headline text-2xl font-bold">Full Shop</div>
-                <p className="text-xs opacity-70 leading-relaxed">
-                  18K jewelry, earrings, watches, handbags &amp; clothing in ₦ NGN.
-                </p>
-              </div>
-              <div className="liquid-glass rounded-3xl p-6 space-y-2">
-                <Film className="w-5 h-5 text-[#d4af37]" />
-                <div className="font-headline text-2xl font-bold">
-                  {PORTFOLIO_ITEMS.filter((i) => i.type === 'video').length} Videos
-                </div>
-                <p className="text-xs opacity-70 leading-relaxed">
-                  Real motion clips of client results before you book.
-                </p>
-              </div>
-              <div className="liquid-glass rounded-3xl p-6 space-y-2">
-                <Camera className="w-5 h-5 text-[#d4af37]" />
-                <div className="font-headline text-2xl font-bold">
-                  {PORTFOLIO_ITEMS.filter((i) => i.type === 'image').length} Photos
-                </div>
-                <p className="text-xs opacity-70 leading-relaxed">
-                  High-resolution gallery of finished salon transformations.
-                </p>
-              </div>
-            </div>
-          </div>
+            <p className="font-body text-sm sm:text-base lg:text-lg opacity-80 leading-relaxed max-w-2xl">
+              Stylux Arena brings together professional hair care and curated personal style in one simple platform. Whether you need a clean wig install, silk press, or custom braiding—or want to pick up fine jewelry, watches, bags, and outfits to match your look—we make it effortless to browse, price in Naira (₦), and book or shop right from your phone.
+            </p>
 
-          {/* How It Helps You (4-Step Customer Guide) */}
-          <div className="pt-12 space-y-6">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
-                How It Works
-              </span>
-              <h2 className="font-headline text-2xl sm:text-3xl font-bold mt-1">
-                How Stylux Arena Helps You
-              </h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              <div className="liquid-glass rounded-3xl p-6 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
-                  01
-                </div>
-                <h3 className="font-headline text-lg font-bold">Clear Naira Pricing</h3>
-                <p className="text-xs opacity-75 leading-relaxed">
-                  See every hair service, session duration, and product price clearly in Nigerian Naira (₦) with zero guesswork.
-                </p>
-              </div>
-
-              <div className="liquid-glass rounded-3xl p-6 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
-                  02
-                </div>
-                <h3 className="font-headline text-lg font-bold">1-Click WhatsApp Booking</h3>
-                <p className="text-xs opacity-75 leading-relaxed">
-                  Skip lengthy booking portals. Tap any hair service to open WhatsApp with your selected style ready to send to our team.
-                </p>
-              </div>
-
-              <div className="liquid-glass rounded-3xl p-6 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
-                  03
-                </div>
-                <h3 className="font-headline text-lg font-bold">Shop Your Complete Look</h3>
-                <p className="text-xs opacity-75 leading-relaxed">
-                  Pair your hairstyle with curated earrings, watches, handbags, wigs, and clothes using our seamless shopping bag &amp; checkout.
-                </p>
-              </div>
-
-              <div className="liquid-glass rounded-3xl p-6 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
-                  04
-                </div>
-                <h3 className="font-headline text-lg font-bold">Verified Real Results</h3>
-                <p className="text-xs opacity-75 leading-relaxed">
-                  Browse real videos and photos from our stylists below so you feel 100% confident before booking your visit.
-                </p>
-              </div>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <a
+                href={`https://wa.me/2347030343722?text=${encodeURIComponent('Hello Stylux Arena! I would like to book a hair session.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider shadow-[0_6px_20px_rgba(212,175,55,0.3)] transition-all"
+              >
+                <span>Book a Session</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => navigateTo('home', 'sanctuary-salon')}
+                className="liquid-glass rounded-full px-6 py-3.5 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-white/15 transition-all"
+              >
+                See Hair Styles
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Spacious Asymmetric Bento Grid (Client Gallery) */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 py-12 sm:py-20">
-        <div className="mb-10 space-y-2">
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
-            Real Salon Results
-          </span>
-          <h2 className="font-headline text-2xl sm:text-4xl font-bold">
-            Client Work &amp; Lookbook Gallery
-          </h2>
-          <p className="text-xs sm:text-sm opacity-70 max-w-xl">
-            Click any photo or video below to inspect our hair installs, silk presses, custom coloring, and grooming work up close.
-          </p>
+      {/* 2. Tilted 3-Row Interactive Sliding Gallery (Moved Below Text Block) */}
+      <section className="w-full border-b border-white/10">
+        <div className="w-full relative overflow-hidden h-[380px] sm:h-[460px] md:h-[510px] lg:h-[560px]">
+          <AboutHeroStack
+            onSelectImage={(index) => setLightbox({ source: 'hero', index })}
+          />
         </div>
-        <motion.div
-          variants={staggerContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.08 }}
-          className="grid grid-flow-dense grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 auto-rows-[340px] sm:auto-rows-[380px] md:auto-rows-[420px]"
-        >
-          {PORTFOLIO_ITEMS.map((item, index) => (
-            <BentoTile
-              key={item.id}
-              item={item}
-              index={index}
-              onSelect={() => setSelectedItemIndex(index)}
-            />
-          ))}
-        </motion.div>
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono opacity-65">
+          <span>Drag, swipe, or scroll horizontally across any row</span>
+          <span className="text-[#d4af37]">Click any look for full details &amp; booking</span>
+        </div>
+      </section>
+
+      {/* 3. How It Helps You (4-Step Customer Guide) */}
+      <section className="w-full py-12 sm:py-16 border-b border-white/10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 space-y-6">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
+              How It Works
+            </span>
+            <h2 className="font-headline text-2xl sm:text-3xl font-bold mt-1">
+              How Stylux Arena Helps You
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="liquid-glass rounded-3xl p-6 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                01
+              </div>
+              <h3 className="font-headline text-lg font-bold">Clear Naira Pricing</h3>
+              <p className="text-xs opacity-75 leading-relaxed">
+                See every hair service, session duration, and product price clearly in Nigerian Naira (₦) with zero guesswork.
+              </p>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                02
+              </div>
+              <h3 className="font-headline text-lg font-bold">1-Click WhatsApp Booking</h3>
+              <p className="text-xs opacity-75 leading-relaxed">
+                Skip lengthy booking portals. Tap any hair service to open WhatsApp with your selected style ready to send to our team.
+              </p>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                03
+              </div>
+              <h3 className="font-headline text-lg font-bold">Shop Your Complete Look</h3>
+              <p className="text-xs opacity-75 leading-relaxed">
+                Pair your hairstyle with curated earrings, watches, handbags, wigs, and clothes using our seamless shopping bag &amp; checkout.
+              </p>
+            </div>
+
+            <div className="liquid-glass rounded-3xl p-6 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center font-mono text-xs font-bold text-[#d4af37]">
+                04
+              </div>
+              <h3 className="font-headline text-lg font-bold">Verified Real Results</h3>
+              <p className="text-xs opacity-75 leading-relaxed">
+                Browse real videos and photos from our stylists below so you feel 100% confident before booking your visit.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Client Work & Lookbook Gallery: Multi-Reel Video Status Wall + Photo Bento Grid */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 py-12 sm:py-20 space-y-16">
+        <div className="space-y-10">
+          <div className="space-y-2">
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
+              Real Salon Results
+            </span>
+            <h2 className="font-headline text-2xl sm:text-4xl font-bold">
+              Client Work &amp; Lookbook Gallery
+            </h2>
+            <p className="text-xs sm:text-sm opacity-70 max-w-2xl">
+              Watch our 14 studio motion reels in live status format, then explore all {PORTFOLIO_PHOTOS.length} finished lookbook photos below. Click any reel or photo to view details and book a session for that look.
+            </p>
+          </div>
+
+          {/* Multi-Reel WhatsApp Status Video Wall (All 14 Videos) */}
+          <VideoStatusWall videos={PORTFOLIO_VIDEOS} />
+        </div>
+
+        {/* Photo Lookbook Bento Grid (45 Photos Only) */}
+        <div className="space-y-8 pt-6 border-t border-white/10">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37] font-semibold">
+              Finished Lookbook · {PORTFOLIO_PHOTOS.length} Photos
+            </span>
+            <h3 className="font-headline text-xl sm:text-3xl font-bold">
+              Client Photo Archive
+            </h3>
+            <p className="text-xs sm:text-sm opacity-70 max-w-xl">
+              Click any photo below to inspect the styling details and book your own session for that look.
+            </p>
+          </div>
+
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.04 }}
+            className="grid grid-flow-dense grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 auto-rows-[340px] sm:auto-rows-[380px] md:auto-rows-[420px]"
+          >
+            {PORTFOLIO_PHOTOS.map((item, index) => (
+              <BentoTile
+                key={item.id}
+                item={item}
+                index={index}
+                onSelect={() => setLightbox({ source: 'photos', index })}
+              />
+            ))}
+          </motion.div>
+        </div>
 
         {/* Bottom About Conclusion Banner */}
-        <div className="mt-24 p-8 sm:p-12 liquid-glass rounded-3xl text-center max-w-2xl mx-auto space-y-4">
+        <div className="mt-20 p-8 sm:p-12 liquid-glass rounded-3xl text-center max-w-2xl mx-auto space-y-4">
           <div className="w-11 h-11 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#d4af37] flex items-center justify-center mx-auto">
             <MessageCircle className="w-5 h-5" />
           </div>
@@ -601,15 +699,16 @@ export const PortfolioPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Lightbox Modal with shared element transition */}
-      {selectedItem && (
+      {/* Lightbox Modal with style details & booking actions */}
+      {selectedItem && lightbox && (
         <PortfolioLightboxModal
           item={selectedItem}
-          onClose={() => setSelectedItemIndex(null)}
+          onClose={() => setLightbox(null)}
           onNext={handleNext}
           onPrev={handlePrev}
-          currentIndex={selectedItemIndex!}
-          totalCount={PORTFOLIO_ITEMS.length}
+          currentIndex={lightbox.index}
+          totalCount={activeItems.length}
+          disableLayoutId={lightbox.source !== 'photos'}
         />
       )}
     </div>
