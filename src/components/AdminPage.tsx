@@ -402,7 +402,7 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-8 pb-28 space-y-8 min-h-screen">
       {/* Top Admin Header */}
-      <div className="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="liquid-glass-header rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/30 text-[10px] font-mono font-bold uppercase text-[#d4af37]">

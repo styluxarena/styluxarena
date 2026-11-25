@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
 import { Scissors, Search, Calendar, Gem, ShoppingBag } from 'lucide-react';
 
@@ -17,6 +18,17 @@ export const MobileBottomDock: React.FC = () => {
   } = useShop();
 
   const isLight = theme === 'light';
+  const [isHidden, setIsHidden] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    if (latest > 80 && latest > prev + 4) {
+      setIsHidden(true);
+    } else if (latest < prev - 4 || latest <= 80) {
+      setIsHidden(false);
+    }
+  });
 
   const handleGoSalon = () => {
     setActiveSanctuaryTab('salon');
@@ -33,13 +45,18 @@ export const MobileBottomDock: React.FC = () => {
   )}`;
 
   return (
-    <nav
+    <motion.nav
       aria-label="Mobile Quick Navigation"
-      className="md:hidden fixed bottom-3 left-3 right-3 z-40 pointer-events-auto"
+      initial={{ y: 0, opacity: 1 }}
+      animate={{ y: isHidden ? 110 : 0, opacity: isHidden ? 0 : 1 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className={`md:hidden fixed bottom-3 left-3 right-3 z-40 ${
+        isHidden ? 'pointer-events-none' : 'pointer-events-auto'
+      }`}
     >
       <div
         className={`liquid-glass rounded-2xl px-2 py-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)] border ${
-          isLight ? 'border-black/10' : 'border-white/15'
+          isLight ? 'border-black/15' : 'border-white/20'
         }`}
       >
         <div className="grid grid-cols-5 items-center gap-1 max-w-md mx-auto">
@@ -51,12 +68,12 @@ export const MobileBottomDock: React.FC = () => {
               currentView === 'home' && activeSanctuaryTab === 'salon'
                 ? 'text-[#d4af37]'
                 : isLight
-                ? 'text-[#17161a]/70 hover:text-[#17161a]'
-                : 'text-white/70 hover:text-white'
+                ? 'text-[#17161a] hover:text-[#997b25]'
+                : 'text-white hover:text-[#d4af37]'
             }`}
           >
-            <Scissors className="w-4 h-4 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-tight">Styles</span>
+            <Scissors className="w-5 h-5 mb-0.5 stroke-[2.4]" />
+            <span className="text-[10px] font-bold tracking-tight">Styles</span>
           </button>
 
           {/* 2. Find / Search */}
@@ -64,11 +81,11 @@ export const MobileBottomDock: React.FC = () => {
             type="button"
             onClick={() => setIsSearchOpen(true)}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
-              isLight ? 'text-[#17161a]/70 hover:text-[#17161a]' : 'text-white/70 hover:text-white'
+              isLight ? 'text-[#17161a] hover:text-[#997b25]' : 'text-white hover:text-[#d4af37]'
             }`}
           >
-            <Search className="w-4 h-4 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-tight">Find</span>
+            <Search className="w-5 h-5 mb-0.5 stroke-[2.4]" />
+            <span className="text-[10px] font-bold tracking-tight">Find</span>
           </button>
 
           {/* 3. Center Primary Book Action (WhatsApp) */}
@@ -76,9 +93,9 @@ export const MobileBottomDock: React.FC = () => {
             href={whatsappBookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[48px] flex flex-col items-center justify-center rounded-xl bg-[#d4af37] text-[#121216] px-2 py-1.5 shadow-[0_4px_16px_rgba(212,175,55,0.4)] active:scale-95 transition-transform"
+            className="min-h-[48px] flex flex-col items-center justify-center rounded-xl bg-[#d4af37] text-[#121216] px-2 py-1.5 shadow-[0_4px_16px_rgba(212,175,55,0.45)] active:scale-95 transition-transform"
           >
-            <Calendar className="w-4 h-4 mb-0.5" />
+            <Calendar className="w-5 h-5 mb-0.5 stroke-[2.5]" />
             <span className="text-[10px] font-extrabold uppercase tracking-wider">Book</span>
           </a>
 
@@ -90,12 +107,12 @@ export const MobileBottomDock: React.FC = () => {
               currentView === 'home' && activeSanctuaryTab === 'boutique'
                 ? 'text-[#d4af37]'
                 : isLight
-                ? 'text-[#17161a]/70 hover:text-[#17161a]'
-                : 'text-white/70 hover:text-white'
+                ? 'text-[#17161a] hover:text-[#997b25]'
+                : 'text-white hover:text-[#d4af37]'
             }`}
           >
-            <Gem className="w-4 h-4 mb-0.5" />
-            <span className="text-[10px] font-semibold tracking-tight">Shop</span>
+            <Gem className="w-5 h-5 mb-0.5 stroke-[2.4]" />
+            <span className="text-[10px] font-bold tracking-tight">Shop</span>
           </button>
 
           {/* 5. Shopping Bag */}
@@ -103,21 +120,21 @@ export const MobileBottomDock: React.FC = () => {
             type="button"
             onClick={() => setIsCartOpen(true)}
             className={`relative min-h-[48px] flex flex-col items-center justify-center rounded-xl px-1 transition-all cursor-pointer ${
-              isLight ? 'text-[#17161a]/70 hover:text-[#17161a]' : 'text-white/70 hover:text-white'
+              isLight ? 'text-[#17161a] hover:text-[#997b25]' : 'text-white hover:text-[#d4af37]'
             }`}
           >
             <div className="relative">
-              <ShoppingBag className="w-4 h-4 mb-0.5 text-[#d4af37]" />
+              <ShoppingBag className="w-5 h-5 mb-0.5 stroke-[2.4] text-[#d4af37]" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[9px] font-bold flex items-center justify-center font-mono">
+                <span className="absolute -top-1.5 -right-2.5 w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[9px] font-extrabold flex items-center justify-center font-mono">
                   {cartCount}
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-semibold tracking-tight">Bag</span>
+            <span className="text-[10px] font-bold tracking-tight">Bag</span>
           </button>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 };

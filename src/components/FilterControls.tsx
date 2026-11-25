@@ -157,7 +157,7 @@ export const FilterControls: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-              className="relative w-full max-w-md bg-[#141418]/90 backdrop-blur-2xl border-l border-white/15 h-full flex flex-col justify-between shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-[#FAF7F2] z-10"
+              className="theme-dark relative w-full max-w-md bg-[#141418]/90 backdrop-blur-2xl border-l border-white/15 h-full flex flex-col justify-between shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-[#FAF7F2] z-10"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drawer Header */}

@@ -34,7 +34,7 @@ export const OrdersModal: React.FC = () => {
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="relative bg-[#141418]/90 backdrop-blur-2xl border border-white/20 max-w-3xl w-full overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-[#FAF7F2] my-auto max-h-[85vh] flex flex-col z-10"
+            className="theme-dark relative bg-[#141418]/90 backdrop-blur-2xl border border-white/20 max-w-3xl w-full overflow-hidden shadow-[0_24px_64px_rgba(0,0,0,0.7)] text-[#FAF7F2] my-auto max-h-[85vh] flex flex-col z-10"
             onClick={(e) => e.stopPropagation()}
             id="orders-modal"
           >

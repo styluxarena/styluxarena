@@ -140,7 +140,7 @@ export const SearchModal: React.FC = () => {
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="relative w-full max-w-2xl bg-[#141418]/90 backdrop-blur-2xl text-[#FAF7F2] shadow-[0_24px_64px_rgba(0,0,0,0.7)] border border-white/20 overflow-hidden flex flex-col max-h-[85vh] z-10"
+          className="theme-dark relative w-full max-w-2xl bg-[#141418]/90 backdrop-blur-2xl text-[#FAF7F2] shadow-[0_24px_64px_rgba(0,0,0,0.7)] border border-white/20 overflow-hidden flex flex-col max-h-[85vh] z-10"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Search Input Bar */}

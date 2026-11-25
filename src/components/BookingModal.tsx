@@ -122,7 +122,7 @@ export const BookingModal: React.FC = () => {
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-          className="relative w-screen max-w-md bg-[#141418]/90 backdrop-blur-2xl border-l border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.7)] flex flex-col justify-between h-full z-10"
+          className="theme-dark relative w-screen max-w-md bg-[#141418]/90 backdrop-blur-2xl border-l border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.7)] flex flex-col justify-between h-full z-10 text-[#FAF7F2]"
         >
           {/* Drawer Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between shrink-0 bg-white/[0.02]">

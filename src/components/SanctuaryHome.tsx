@@ -6,7 +6,8 @@ import { CATEGORIES_META } from '../data/products';
 import { HOMEPAGE_PREVIEW_ITEMS } from '../data/portfolio';
 import { TestimonialsLoop } from './TestimonialsLoop';
 import { LocationSection } from './LocationSection';
-import { Product, ProductCategory } from '../types';
+import { CategoryMarqueeRow } from './CategoryMarqueeRow';
+import { Product } from '../types';
 import {
   Clock,
   Sparkles,
@@ -20,8 +21,6 @@ import {
   Play,
   Search,
   X,
-  Plus,
-  Star,
 } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '2347030343722';
@@ -33,7 +32,6 @@ export const SanctuaryHome: React.FC = () => {
     addToCart,
     toggleWishlist,
     isInWishlist,
-    selectedProduct,
     setSelectedProduct,
     activeSanctuaryTab,
     setActiveSanctuaryTab,
@@ -103,92 +101,6 @@ export const SanctuaryHome: React.FC = () => {
       p.tags?.some((t) => t.toLowerCase().includes(q))
     );
   });
-
-  const renderRowCard = (product: Product, keySuffix = '') => {
-    const discountPct =
-      product.originalPrice && product.originalPrice > product.price
-        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-        : 0;
-
-    return (
-      <article
-        key={`${product.id}${keySuffix}`}
-        tabIndex={0}
-        onClick={() => setSelectedProduct(product)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setSelectedProduct(product);
-          }
-        }}
-        className={`w-[168px] sm:w-[196px] lg:w-[214px] shrink-0 rounded-2xl p-2.5 sm:p-3 border flex flex-col justify-between group cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
-          theme === 'light'
-            ? 'bg-white border-black/10 hover:border-[#d4af37] shadow-sm'
-            : 'bg-[#16161f]/90 border-white/10 hover:border-[#d4af37]/60 shadow-md'
-        }`}
-      >
-        <div>
-          <div className="relative aspect-square rounded-xl overflow-hidden bg-black/15 mb-2.5">
-            <img
-              src={product.images[0]}
-              alt={product.name}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-
-            {/* Circular Quick-Add '+' Button (Jumia Style) */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                addToCart(product);
-              }}
-              aria-label={`Add ${product.name} to bag`}
-              title="Add to Bag"
-              className="absolute top-2 right-2 w-8 h-8 rounded-full bg-[#121216]/85 hover:bg-[#d4af37] text-white hover:text-[#121216] border border-white/15 flex items-center justify-center shadow-md transition-colors cursor-pointer active:scale-90"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-            </button>
-          </div>
-
-          <h4 className="font-body text-xs sm:text-[13px] font-medium line-clamp-2 leading-snug group-hover:text-[#d4af37] transition-colors min-h-[2.3rem]">
-            {product.name}
-          </h4>
-
-          <div className="flex items-center gap-1 mt-1 text-[11px]">
-            <Star className="w-3 h-3 fill-[#d4af37] text-[#d4af37]" />
-            <span className="font-semibold">{product.rating}</span>
-            <span className={theme === 'light' ? 'text-black/45' : 'text-white/45'}>
-              ({product.reviewCount})
-            </span>
-          </div>
-        </div>
-
-        <div className="pt-2 space-y-0.5">
-          <div className="font-mono text-sm sm:text-base font-bold text-[#d4af37]">
-            {formatPrice(product.price)}
-          </div>
-          {product.originalPrice && product.originalPrice > product.price && (
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`font-mono text-[10px] line-through ${
-                  theme === 'light' ? 'text-black/40' : 'text-white/40'
-                }`}
-              >
-                {formatPrice(product.originalPrice)}
-              </span>
-              {discountPct > 0 && (
-                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-mono text-[10px] font-bold">
-                  -{discountPct}%
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </article>
-    );
-  };
 
   const renderProductCard = (product: Product, visibilityClass = 'flex') => {
     const wishlisted = isInWishlist(product.id);
@@ -296,6 +208,85 @@ export const SanctuaryHome: React.FC = () => {
     );
   };
 
+  const renderBoutiqueShowcase = () => (
+    <div id="sanctuary-boutique" className="space-y-8">
+      {/* Boutique Header & Instant Search */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <h3 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
+            Jewelry, Watches, Wigs &amp; Clothes
+          </h3>
+          <p className={`text-sm max-w-xl ${theme === 'light' ? 'text-black/65' : 'text-white/65'}`}>
+            Scroll any row horizontally, use the arrows, or tap <strong>See All</strong> to explore the full collection.
+          </p>
+        </div>
+
+        {/* Quick Boutique Search Bar */}
+        <label
+          className={`flex items-center gap-2.5 h-11 px-4 rounded-full border w-full lg:w-80 transition-colors ${
+            theme === 'light'
+              ? 'border-black/15 bg-white/80 text-[#17161a]'
+              : 'border-white/15 bg-white/[0.06] text-white'
+          }`}
+        >
+          <Search className="w-4 h-4 text-[#d4af37] shrink-0" />
+          <input
+            type="text"
+            value={boutiqueQuery}
+            onChange={(e) => setBoutiqueQuery(e.target.value)}
+            placeholder="Find earrings, watches, dresses, wigs..."
+            className="w-full bg-transparent text-xs sm:text-sm outline-none placeholder:opacity-50"
+          />
+          {boutiqueQuery && (
+            <button
+              type="button"
+              onClick={() => setBoutiqueQuery('')}
+              className="opacity-60 hover:opacity-100 cursor-pointer"
+              aria-label="Clear boutique search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </label>
+      </div>
+
+      {boutiqueQuery.trim() ? (
+        filteredProducts.length === 0 ? (
+          <div className="liquid-glass rounded-3xl p-8 text-center space-y-3">
+            <p className="text-sm opacity-75">No products matched "{boutiqueQuery}".</p>
+            <button
+              type="button"
+              onClick={() => setBoutiqueQuery('')}
+              className="px-5 py-2 rounded-full bg-[#d4af37] text-[#121216] text-xs font-bold uppercase cursor-pointer"
+            >
+              Clear Search
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            {filteredProducts.map((product) => renderProductCard(product))}
+          </div>
+        )
+      ) : (
+        <div className="space-y-8">
+          {CATEGORIES_META.filter((c) => c.id !== 'all').map((cat, catIndex) => {
+            const catItems = products.filter((p) => p.category === cat.id);
+            if (catItems.length === 0) return null;
+            return (
+              <CategoryMarqueeRow
+                key={cat.id}
+                category={{ id: cat.id, label: cat.label, countText: cat.countText }}
+                items={catItems}
+                isDarkBand={catIndex % 2 === 1}
+                onSeeAll={openCategoryPage}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
   const getWhatsAppServiceLink = (
     serviceTitle: string,
     priceUSD: number,
@@ -394,16 +385,16 @@ export const SanctuaryHome: React.FC = () => {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-3.5 pr-6 pl-1.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-xl border border-white/25 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
+                className="group inline-flex items-center gap-3.5 pr-6 pl-1.5 py-1.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] border border-[#f5d77f]/60 transition-all duration-300 shadow-[0_10px_32px_rgba(212,175,55,0.45)] hover:-translate-y-0.5"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#121216] transition-transform duration-300 group-hover:scale-105 group-hover:bg-[#d4af37]">
-                  <ArrowRight className="w-4 h-4" />
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#121216] shadow-sm transition-transform duration-300 group-hover:scale-105">
+                  <ArrowRight className="w-4 h-4 stroke-[2.4]" />
                 </span>
                 <div className="flex flex-col text-left">
-                  <span className="text-xs sm:text-sm font-bold tracking-wide text-white">
+                  <span className="text-xs sm:text-sm font-extrabold tracking-wide text-[#121216]">
                     {heroConfig.primaryCtaLabel}
                   </span>
-                  <span className="text-[10px] font-mono text-[#d4af37] uppercase tracking-wider">
+                  <span className="text-[10px] font-mono font-semibold text-[#121216]/80 uppercase tracking-wider">
                     {heroConfig.primaryCtaSubLabel}
                   </span>
                 </div>
@@ -412,7 +403,7 @@ export const SanctuaryHome: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollToShowcase('salon')}
-                className="liquid-glass rounded-full px-6 py-3.5 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition-all cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-3.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white hover:border-[#d4af37]/60 hover:bg-white/5 transition-all cursor-pointer"
               >
                 See Hair Styles
               </button>
@@ -548,9 +539,6 @@ export const SanctuaryHome: React.FC = () => {
               <div className="space-y-4">
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                   <div className="space-y-1.5">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
-                      Salon Menu · Priced in NGN (₦)
-                    </span>
                     <h3 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
                       Hair Services &amp; Styling
                     </h3>
@@ -647,10 +635,6 @@ export const SanctuaryHome: React.FC = () => {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                        <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-mono font-bold uppercase tracking-wider text-white">
-                          {s.category}
-                        </div>
-
                         <div className="absolute top-3 right-3 px-3.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-[#d4af37]/40 text-xs font-mono font-bold text-[#d4af37]">
                           {formatPrice(s.price)}
                         </div>
@@ -711,13 +695,13 @@ export const SanctuaryHome: React.FC = () => {
               </div>
             </div>
 
-            {/* B. Live Styling Transformations Lookbook */}
+            {/* B. Curated Boutique Categories (Shown directly under Hair Services before Transformations) */}
+            {renderBoutiqueShowcase()}
+
+            {/* C. Live Styling Transformations Lookbook */}
             <div id="sanctuary-lookbook" className="liquid-glass rounded-3xl p-6 sm:p-10 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
-                    Visual Mastery
-                  </span>
                   <h3 className="font-headline text-2xl sm:text-3xl font-bold">
                     Live Styling Transformations
                   </h3>
@@ -774,191 +758,17 @@ export const SanctuaryHome: React.FC = () => {
                 ))}
               </div>
             </div>
-
-            {/* C. Complementary Boutique Preview Strip */}
-            <div className="liquid-glass rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div className="space-y-1.5 max-w-xl">
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#d4af37]">
-                  <Gem className="w-3.5 h-3.5" />
-                  <span>Also At Stylux Arena</span>
-                </div>
-                <h3 className="font-headline text-xl sm:text-2xl font-bold">
-                  Explore Fine Jewelry, Watches &amp; Apparel
-                </h3>
-                <p className={`text-xs sm:text-sm ${theme === 'light' ? 'text-black/65' : 'text-white/65'}`}>
-                  Complete your salon glow with 18K gold vermeil earrings, automatic watches, and luxury silk outfits.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => scrollToShowcase('boutique')}
-                className="px-6 py-3.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-[0_6px_20px_rgba(212,175,55,0.3)] cursor-pointer shrink-0 transition-all"
-              >
-                <span>Browse Boutique</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
           </motion.div>
         ) : (
           <motion.div
             key="tab-boutique"
-            id="sanctuary-boutique"
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16"
           >
-            {/* Boutique Header & Instant Search */}
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#d4af37]">
-                  Boutique Store · Priced in NGN (₦)
-                </span>
-                <h3 className="font-headline text-3xl sm:text-4xl font-bold tracking-tight">
-                  Jewelry, Watches, Wigs &amp; Clothes
-                </h3>
-                <p className={`text-sm max-w-xl ${theme === 'light' ? 'text-black/65' : 'text-white/65'}`}>
-                  Browse by category below—tap <strong>See More</strong> on any collection to view every piece.
-                </p>
-              </div>
-
-              {/* Quick Boutique Search Bar */}
-              <label
-                className={`flex items-center gap-2.5 h-11 px-4 rounded-full border w-full lg:w-80 transition-colors ${
-                  theme === 'light'
-                    ? 'border-black/15 bg-white/80 text-[#17161a]'
-                    : 'border-white/15 bg-white/[0.06] text-white'
-                }`}
-              >
-                <Search className="w-4 h-4 text-[#d4af37] shrink-0" />
-                <input
-                  type="text"
-                  value={boutiqueQuery}
-                  onChange={(e) => setBoutiqueQuery(e.target.value)}
-                  placeholder="Find earrings, watches, dresses, wigs..."
-                  className="w-full bg-transparent text-xs sm:text-sm outline-none placeholder:opacity-50"
-                />
-                {boutiqueQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setBoutiqueQuery('')}
-                    className="opacity-60 hover:opacity-100 cursor-pointer"
-                    aria-label="Clear boutique search"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </label>
-            </div>
-
-            {boutiqueQuery.trim() ? (
-              filteredProducts.length === 0 ? (
-                <div className="liquid-glass rounded-3xl p-8 text-center space-y-3">
-                  <p className="text-sm opacity-75">No products matched "{boutiqueQuery}".</p>
-                  <button
-                    type="button"
-                    onClick={() => setBoutiqueQuery('')}
-                    className="px-5 py-2 rounded-full bg-[#d4af37] text-[#121216] text-xs font-bold uppercase cursor-pointer"
-                  >
-                    Clear Search
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
-                  {filteredProducts.map((product) => renderProductCard(product))}
-                </div>
-              )
-            ) : (
-              /* Jumia-Style Per-Category Single-Row Continuous Auto-Scrolling Sections */
-              <div className="space-y-8">
-                {CATEGORIES_META.filter((c) => c.id !== 'all').map((cat, catIndex) => {
-                  const catItems = products.filter((p) => p.category === cat.id);
-                  if (catItems.length === 0) return null;
-
-                  // Ensure enough cards in Group A to fill ultra-wide screens seamlessly before -50% loop
-                  let baseRowItems = [...catItems];
-                  while (baseRowItems.length < 7) {
-                    baseRowItems = [...baseRowItems, ...catItems];
-                  }
-
-                  const isDarkBand = catIndex % 2 === 1;
-
-                  return (
-                    <section
-                      key={cat.id}
-                      className={`rounded-3xl p-4 sm:p-6 border overflow-hidden transition-colors ${
-                        isDarkBand
-                          ? theme === 'light'
-                            ? 'bg-[#1f1f26] border-black/15 text-white'
-                            : 'liquid-glass border-white/15'
-                          : 'liquid-glass border-white/15'
-                      }`}
-                    >
-                      {/* Category Strip Header */}
-                      <div className="flex items-center justify-between gap-4 mb-4">
-                        <div className="min-w-0">
-                          <h4
-                            className={`font-headline text-lg sm:text-2xl font-bold truncate ${
-                              isDarkBand && theme === 'light' ? 'text-white' : ''
-                            }`}
-                          >
-                            {cat.label}
-                          </h4>
-                          <p
-                            className={`text-[11px] sm:text-xs truncate ${
-                              isDarkBand && theme === 'light'
-                                ? 'text-white/65'
-                                : theme === 'light'
-                                ? 'text-black/60'
-                                : 'text-white/60'
-                            }`}
-                          >
-                            {cat.countText}
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => openCategoryPage(cat.id)}
-                          className={`shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-[11px] uppercase tracking-wider shadow-sm transition-all cursor-pointer active:scale-95 ${
-                            isDarkBand && theme === 'light'
-                              ? 'bg-white text-[#121216] hover:bg-[#d4af37]'
-                              : 'bg-[#d4af37] hover:bg-[#e5c158] text-[#121216]'
-                          }`}
-                        >
-                          <span>See All</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Single-Row Continuous Auto-Scrolling Marquee (Pauses on Hover / Selection) */}
-                      <div
-                        className={`category-marquee overflow-hidden -mx-1 px-1 py-1 ${
-                          selectedProduct && selectedProduct.category === cat.id ? 'is-paused' : ''
-                        }`}
-                      >
-                        <div className="flex w-max category-track-left">
-                          <div className="flex shrink-0 gap-3.5 sm:gap-4 pr-3.5 sm:pr-4">
-                            {baseRowItems.map((product, i) =>
-                              renderRowCard(product, `-a-${i}`)
-                            )}
-                          </div>
-                          <div
-                            className="flex shrink-0 gap-3.5 sm:gap-4 pr-3.5 sm:pr-4"
-                            aria-hidden="true"
-                          >
-                            {baseRowItems.map((product, i) =>
-                              renderRowCard(product, `-b-${i}`)
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-            )}
+            {renderBoutiqueShowcase()}
           </motion.div>
         )}
       </AnimatePresence>

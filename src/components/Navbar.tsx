@@ -56,8 +56,18 @@ export const Navbar: React.FC = () => {
 
   useMotionValueEvent(scrollY, 'change', (latest) => {
     setIsScrolled(latest > 28);
-    setIsPastHero(latest > 540);
+    const heroEl = document.getElementById('hero');
+    if (heroEl) {
+      const rect = heroEl.getBoundingClientRect();
+      setIsPastHero(rect.bottom <= 92);
+    } else {
+      setIsPastHero(latest > 540);
+    }
   });
+
+  useEffect(() => {
+    setIsPastHero(false);
+  }, [currentView]);
 
   // Close utility drawer on Escape key
   useEffect(() => {
@@ -111,13 +121,15 @@ export const Navbar: React.FC = () => {
   ];
 
   const showStickyBookCta = isPastHero || currentView === 'portfolio';
+  // Keep nav links crisp white over the dark hero on both modes; switch to dark ink once scrolled past hero in Light Mode
+  const useDarkHeaderInk = theme === 'light' && (currentView !== 'home' || isPastHero);
 
   return (
     <header className="sticky top-0 z-50 w-full px-3 sm:px-6 lg:px-10 pt-3 pb-1 pointer-events-none">
       {/* Floating Andicloud-Inspired See-Through Liquid Glass Pill Header */}
       <div
-        className={`pointer-events-auto max-w-[1440px] mx-auto rounded-full liquid-glass transition-all duration-300 px-4 sm:px-6 flex items-center justify-between gap-4 ${
-          isScrolled ? 'h-14 shadow-[0_14px_40px_rgba(0,0,0,0.45)]' : 'h-16 shadow-[0_10px_32px_rgba(0,0,0,0.3)]'
+        className={`pointer-events-auto max-w-[1440px] mx-auto rounded-full liquid-glass-header transition-all duration-300 px-4 sm:px-6 flex items-center justify-between gap-4 ${
+          isScrolled ? 'h-14 shadow-[0_8px_24px_rgba(0,0,0,0.16)]' : 'h-16 shadow-[0_4px_16px_rgba(0,0,0,0.1)]'
         }`}
       >
         {/* Left: Official STYLUX ARENA Monogram Logo + Wordmark */}
@@ -135,13 +147,7 @@ export const Navbar: React.FC = () => {
             />
           </div>
           <div className="flex flex-col leading-none">
-            <span
-              className={`font-headline text-sm sm:text-base tracking-[0.16em] uppercase font-extrabold transition-colors ${
-                theme === 'light'
-                  ? 'text-[#0f0e11] group-hover:text-[#997b25]'
-                  : 'text-white group-hover:text-[#d4af37]'
-              }`}
-            >
+            <span className="font-headline text-sm sm:text-base tracking-[0.16em] uppercase font-extrabold transition-colors text-[#d4af37] group-hover:text-[#e5c158]">
               STYLUX
             </span>
             <span className="font-body text-[9px] tracking-[0.34em] uppercase font-semibold text-[#d4af37] mt-0.5">
@@ -160,13 +166,13 @@ export const Navbar: React.FC = () => {
               onClick={link.action}
               data-active={link.isActive ? 'true' : 'false'}
               className={`relative py-1.5 transition-colors cursor-pointer group whitespace-nowrap ${
-                theme === 'light'
+                useDarkHeaderInk
                   ? link.isActive
                     ? 'text-[#0f0e11] font-bold'
-                    : 'text-[#2a2824]/75 hover:text-[#000000] font-semibold'
+                    : 'text-[#2a2824]/80 hover:text-[#000000] font-semibold'
                   : link.isActive
                   ? 'text-white font-bold'
-                  : 'text-white/70 hover:text-white font-medium'
+                  : 'text-white/80 hover:text-white font-medium'
               }`}
             >
               <span>{link.label}</span>
@@ -187,14 +193,14 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.92 }}
             onClick={() => setIsSearchOpen(true)}
             className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
-                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/20 bg-white/[0.06] text-white hover:text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label="Search salon services & boutique"
             title="Search"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-[18px] h-[18px] stroke-[2.4]" />
           </motion.button>
 
           {/* Theme Toggle */}
@@ -204,13 +210,17 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.92 }}
             onClick={toggleTheme}
             className={`grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#997B25] hover:bg-black/[0.08]'
-                : 'border-white/15 bg-white/[0.05] text-[#d4af37] hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#997B25] hover:bg-black/[0.09]'
+                : 'border-white/20 bg-white/[0.06] text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label={`Switch theme, currently in ${theme} mode`}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? (
+              <Sun className="w-[18px] h-[18px] stroke-[2.4]" />
+            ) : (
+              <Moon className="w-[18px] h-[18px] stroke-[2.4]" />
+            )}
           </motion.button>
 
           {/* Desktop-Only Wishlist Icon */}
@@ -219,14 +229,14 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.92 }}
             onClick={() => setIsWishlistOpen(true)}
             className={`hidden lg:grid relative h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
-                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/20 bg-white/[0.06] text-white hover:text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label="Wishlist"
             title="Saved Items"
           >
-            <Heart className="w-4 h-4" />
+            <Heart className="w-[18px] h-[18px] stroke-[2.4]" />
             {wishlist.length > 0 && (
               <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#d4af37]" />
             )}
@@ -238,14 +248,14 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.92 }}
             onClick={() => (user ? setIsOrdersOpen(true) : setIsAuthOpen(true))}
             className={`hidden lg:grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
-                : 'border-white/15 bg-white/[0.05] text-white/80 hover:text-[#d4af37] hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/20 bg-white/[0.06] text-white hover:text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label={user ? 'My Orders & Account' : 'Sign In'}
             title={user ? user.name : 'Account'}
           >
-            <User className="w-4 h-4" />
+            <User className="w-[18px] h-[18px] stroke-[2.4]" />
           </motion.button>
 
           {/* Shopping Bag Pill */}
@@ -255,17 +265,17 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsCartOpen(true)}
             className={`relative h-9 px-3 flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
-                : 'border-white/15 bg-white/[0.05] text-white hover:border-[#d4af37]/50 hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/20 bg-white/[0.06] text-white hover:border-[#d4af37]/50 hover:bg-white/10'
             }`}
             title="Shopping Bag"
             aria-label="Shopping Bag"
           >
-            <ShoppingBag className="w-4 h-4 text-[#d4af37]" />
-            <span className="hidden md:inline text-[11px] font-semibold uppercase tracking-wider">Bag</span>
+            <ShoppingBag className="w-[18px] h-[18px] stroke-[2.4] text-[#d4af37]" />
+            <span className="hidden md:inline text-[11px] font-bold uppercase tracking-wider">Bag</span>
             {cartCount > 0 && (
-              <span className="w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[10px] font-bold flex items-center justify-center font-mono">
+              <span className="w-4 h-4 rounded-full bg-[#d4af37] text-[#121216] text-[10px] font-extrabold flex items-center justify-center font-mono">
                 {cartCount}
               </span>
             )}
@@ -278,17 +288,14 @@ export const Navbar: React.FC = () => {
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsUtilityDrawerOpen(true)}
             className={`lg:hidden h-9 px-3 flex items-center gap-1.5 rounded-full border transition-all cursor-pointer ${
-              theme === 'light'
-                ? 'border-black/10 bg-black/[0.04] text-[#17161a] hover:border-[#997b25]'
-                : 'border-white/15 bg-white/[0.05] text-white/85 hover:bg-white/10'
+              useDarkHeaderInk
+                ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
+                : 'border-white/20 bg-white/[0.06] text-white hover:bg-white/10'
             }`}
             aria-label="Open Mobile Menu"
           >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#d4af37]" />
-            <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider">Menu</span>
-            {(wishlist.length > 0 || user) && (
-              <span className="w-1.5 h-1.5 bg-[#d4af37] rounded-full" />
-            )}
+            <SlidersHorizontal className="w-[17px] h-[17px] stroke-[2.4] text-[#d4af37]" />
+            <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-wider">Menu</span>
           </motion.button>
 
           {/* Scroll-Aware Primary Header CTA: Book via WhatsApp (only visible past Hero) */}
@@ -304,7 +311,7 @@ export const Navbar: React.FC = () => {
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] text-[11px] font-bold uppercase tracking-wider shadow-[0_4px_16px_rgba(212,175,55,0.3)] transition-all hover:scale-[1.02] active:scale-95"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-4 h-4 stroke-[2.4]" />
                 <span>Book Session</span>
               </motion.a>
             )}
