@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import {
   Product,
   CartItem,
@@ -11,7 +11,11 @@ import {
   BookingAppointment,
   GiftCard,
   HeroConfig,
+  SiteMetaConfig,
 } from '../types';
+import { PortfolioItem } from '../data/portfolio';
+import { BEAUTY_SERVICES } from '../data/services';
+import { BASE_PORTFOLIO_ITEMS } from '../data/portfolio';
 import { PRODUCTS, CURRENCIES } from '../data/products';
 import { DEFAULT_HERO_CONFIG, ROOT_ADMIN_EMAIL } from '../data/heroDefaults';
 import {
@@ -26,6 +30,9 @@ import {
   onAuthStateChanged,
   doc,
   setDoc,
+  deleteDoc,
+  collection,
+  getDocs,
   onSnapshot,
 } from '../lib/firebase';
 
@@ -129,6 +136,19 @@ interface ShopContextType {
   removeAdminEmail: (email: string) => Promise<{ cloudSynced: boolean; error?: string }>;
   loginAdminWithGoogle: () => Promise<{ success: boolean; error?: string }>;
 
+  // Services (Firestore-backed)
+  services: BeautyService[];
+  saveServicesCatalog: (nextServices: BeautyService[]) => Promise<{ cloudSynced: boolean; error?: string }>;
+
+  // Portfolio (Firestore-backed)
+  portfolioItems: PortfolioItem[];
+  savePortfolioCatalog: (nextItems: PortfolioItem[]) => Promise<{ cloudSynced: boolean; error?: string }>;
+
+  // Site meta (revision counter + last updated)
+  siteMeta: SiteMetaConfig;
+  bumpRevision: () => Promise<void>;
+  activeVisitorCount: number;
+
   // Bookings & Appointments
   appointments: BookingAppointment[];
   bookAppointment: (data: Omit<BookingAppointment, 'id' | 'createdAt' | 'status'>) => BookingAppointment;
@@ -204,6 +224,22 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
 
   const [cloudStatus, setCloudStatus] = useState<'connected' | 'local'>('local');
+
+  // Services (Firestore-backed, falls back to static)
+  const [services, setServices] = useState<BeautyService[]>(BEAUTY_SERVICES);
+
+  // Portfolio (Firestore-backed, falls back to static)
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(BASE_PORTFOLIO_ITEMS as unknown as PortfolioItem[]);
+
+  // Site meta (revision counter + last updated)
+  const [siteMeta, setSiteMeta] = useState<SiteMetaConfig>({
+    revisionNumber: 1,
+    lastUpdatedAt: new Date().toISOString(),
+    version: '1.0.1',
+  });
+
+  // Active visitor count
+  const [activeVisitorCount, setActiveVisitorCount] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Currency (Strictly Nigerian Naira - NGN throughout the app)
@@ -348,6 +384,85 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
+  // Live Firestore Listeners: services, portfolio, meta
+  useEffect(() => {
+    let unsubServices: (() => void) | undefined;
+    let unsubPortfolio: (() => void) | undefined;
+    let unsubMeta: (() => void) | undefined;
+
+    try {
+      unsubServices = onSnapshot(doc(db, 'siteConfig', 'services'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as { services?: BeautyService[] };
+          if (data && Array.isArray(data.services) && data.services.length > 0) {
+            setServices(data.services);
+          }
+        }
+      }, (err) => { console.debug('Firestore services listener:', err.message); });
+
+      unsubPortfolio = onSnapshot(doc(db, 'siteConfig', 'portfolio'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as { items?: PortfolioItem[] };
+          if (data && Array.isArray(data.items) && data.items.length > 0) {
+            setPortfolioItems(data.items);
+          }
+        }
+      }, (err) => { console.debug('Firestore portfolio listener:', err.message); });
+
+      unsubMeta = onSnapshot(doc(db, 'siteConfig', 'meta'), (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as SiteMetaConfig;
+          if (data && data.revisionNumber != null) {
+            setSiteMeta(data);
+          }
+        }
+      }, (err) => { console.debug('Firestore meta listener:', err.message); });
+    } catch (e) {
+      console.debug('Firestore secondary listeners skipped:', e);
+    }
+
+    return () => {
+      if (unsubServices) unsubServices();
+      if (unsubPortfolio) unsubPortfolio();
+      if (unsubMeta) unsubMeta();
+    };
+  }, []);
+
+  // Visitor session tracking
+  useEffect(() => {
+    const sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    let unsubVisitors: (() => void) | undefined;
+
+    const registerVisitor = async () => {
+      try {
+        await setDoc(doc(db, 'visitors', sessionId), {
+          startedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent.slice(0, 200),
+        });
+        // After registering, subscribe to collection for live count
+        unsubVisitors = onSnapshot(
+          collection(db, 'visitors'),
+          (snap) => setActiveVisitorCount(snap.size),
+          () => { /* read denied for non-admins — ignore */ }
+        );
+      } catch { /* non-critical */ }
+    };
+
+    const removeVisitor = async () => {
+      try {
+        await deleteDoc(doc(db, 'visitors', sessionId));
+      } catch { /* non-critical */ }
+    };
+
+    registerVisitor();
+    window.addEventListener('beforeunload', removeVisitor);
+    return () => {
+      removeVisitor();
+      window.removeEventListener('beforeunload', removeVisitor);
+      if (unsubVisitors) unsubVisitors();
+    };
+  }, []);
+
   // Listen to siteConfig/admins only when authenticated
   useEffect(() => {
     if (!user) return;
@@ -418,6 +533,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatedAt: new Date().toISOString(),
       });
       setCloudStatus('connected');
+      await bumpRevision();
       return { cloudSynced: true };
     } catch (err: any) {
       return { cloudSynced: false, error: err?.message || 'Saved locally (Firestore write denied or unconfigured)' };
@@ -444,6 +560,51 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const resetProductsCatalog = async () => saveProductsCatalog(PRODUCTS);
+
+  // ── Services catalog ────────────────────────────────────────────────────────
+  const saveServicesCatalog = async (nextServices: BeautyService[]): Promise<{ cloudSynced: boolean; error?: string }> => {
+    setServices(nextServices);
+    try {
+      await setDoc(doc(db, 'siteConfig', 'services'), {
+        services: nextServices,
+        updatedAt: new Date().toISOString(),
+      });
+      setCloudStatus('connected');
+      await bumpRevision();
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally' };
+    }
+  };
+
+  // ── Portfolio catalog ────────────────────────────────────────────────────────
+  const savePortfolioCatalog = async (nextItems: PortfolioItem[]): Promise<{ cloudSynced: boolean; error?: string }> => {
+    setPortfolioItems(nextItems);
+    try {
+      await setDoc(doc(db, 'siteConfig', 'portfolio'), {
+        items: nextItems,
+        updatedAt: new Date().toISOString(),
+      });
+      setCloudStatus('connected');
+      await bumpRevision();
+      return { cloudSynced: true };
+    } catch (err: any) {
+      return { cloudSynced: false, error: err?.message || 'Saved locally' };
+    }
+  };
+
+  // ── Bump revision ────────────────────────────────────────────────────────────
+  const bumpRevision = async (): Promise<void> => {
+    const next: SiteMetaConfig = {
+      revisionNumber: siteMeta.revisionNumber + 1,
+      lastUpdatedAt: new Date().toISOString(),
+      version: `1.0.${siteMeta.revisionNumber + 1}`,
+    };
+    setSiteMeta(next);
+    try {
+      await setDoc(doc(db, 'siteConfig', 'meta'), next);
+    } catch { /* non-critical */ }
+  };
 
   const addAdminEmail = async (email: string): Promise<{ cloudSynced: boolean; error?: string }> => {
     const clean = email.trim().toLowerCase();
@@ -1297,6 +1458,13 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         addAdminEmail,
         removeAdminEmail,
         loginAdminWithGoogle,
+        services,
+        saveServicesCatalog,
+        portfolioItems,
+        savePortfolioCatalog,
+        siteMeta,
+        bumpRevision,
+        activeVisitorCount,
         appointments,
         bookAppointment,
         giftCards,

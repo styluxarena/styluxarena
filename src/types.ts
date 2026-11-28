@@ -171,6 +171,12 @@ export interface HeroConfig {
   slides: HeroSlide[];
 }
 
+export interface SiteMetaConfig {
+  revisionNumber: number;
+  lastUpdatedAt: string;
+  version: string;
+}
+
 export interface GiftCard {
   code: string;
   recipientName: string;

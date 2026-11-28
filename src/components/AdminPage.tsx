@@ -1,1087 +1,1126 @@
-import React, { useState, useEffect } from 'react';
-import { useShop } from '../context/ShopContext';
-import { HeroConfig, HeroSlide, Product, ProductCategory } from '../types';
-import { CATEGORIES_META } from '../data/products';
-import { ROOT_ADMIN_EMAIL } from '../data/heroDefaults';
-import { storage, storageRef, uploadBytes, getDownloadURL } from '../lib/firebase';
+import React, { useState, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ShieldCheck,
-  LogOut,
-  ArrowLeft,
-  Save,
-  RotateCcw,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  Image as ImageIcon,
-  Upload,
-  Search,
-  Edit3,
-  Users,
-  Layout,
-  Package,
-  Cloud,
-  HardDrive,
-  X,
-  Check,
-  AlertTriangle,
+  LayoutDashboard, Scissors, Gem, Shirt, ShoppingBag, Sparkles, Package,
+  Image, Sliders, Users, Settings, LogOut, Plus, Pencil, Trash2, Upload,
+  CheckCircle2, XCircle, Search, ChevronDown, X, Eye, EyeOff, RefreshCw,
+  Star, TrendingUp, Clock, Menu, AlertTriangle, Database, Save,
 } from 'lucide-react';
+import { useShop } from '../context/ShopContext';
+import { Product, ProductCategory, BeautyService } from '../types';
+import { PortfolioItem } from '../data/portfolio';
+import { storage, storageRef, uploadBytes, getDownloadURL } from '../lib/firebase';
 
-const NGN_RATE = 1550;
+// ─── Types ───────────────────────────────────────────────────────────────────
+type AdminSection =
+  | 'dashboard' | 'hair-services' | 'wigs' | 'jewelry' | 'clothing'
+  | 'handbags' | 'perfume' | 'bodycream' | 'portfolio' | 'hero' | 'users' | 'settings';
 
-export const AdminPage: React.FC = () => {
-  const {
-    user,
-    isAdmin,
-    adminEmails,
-    addAdminEmail,
-    removeAdminEmail,
-    loginAdminWithGoogle,
-    loginWithEmail,
-    logout,
-    navigateTo,
-    heroConfig,
-    updateHeroConfig,
-    resetHeroConfig,
-    products,
-    saveProductsCatalog,
-    resetProductsCatalog,
-    formatPrice,
-    cloudStatus,
-    addToast,
-    theme,
-  } = useShop();
+interface NavItem {
+  id: AdminSection;
+  label: string;
+  icon: React.ReactNode;
+  badge?: number;
+}
 
-  const isLight = theme === 'light';
-  const [activeTab, setActiveTab] = useState<'hero' | 'products' | 'admins'>('hero');
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+const statusBadge = (inStock: boolean) => (
+  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+    inStock ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
+  }`}>
+    {inStock ? <CheckCircle2 className="w-2.5 h-2.5" /> : <XCircle className="w-2.5 h-2.5" />}
+    {inStock ? 'Active' : 'Out of Stock'}
+  </span>
+);
 
-  // Auth form states (when not logged in)
-  const [emailInput, setEmailInput] = useState('');
-  const [passwordInput, setPasswordInput] = useState('');
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authLoading, setAuthLoading] = useState(false);
+const formatNGN = (usd: number) => `₦${(usd * 1550).toLocaleString()}`;
 
-  // Hero Editor State
-  const [draftHero, setDraftHero] = useState<HeroConfig>(heroConfig);
-  const [isSavingHero, setIsSavingHero] = useState(false);
-  const [uploadingSlideId, setUploadingSlideId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDraftHero(heroConfig);
-  }, [heroConfig]);
-
-  // Products Editor State
-  const [productSearch, setProductSearch] = useState('');
-  const [productCatFilter, setProductCatFilter] = useState<ProductCategory>('all');
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [isNewProduct, setIsNewProduct] = useState(false);
-  const [ngnPriceInput, setNgnPriceInput] = useState<string>('');
-  const [ngnOriginalPriceInput, setNgnOriginalPriceInput] = useState<string>('');
-  const [isSavingProducts, setIsSavingProducts] = useState(false);
-  const [uploadingProductImg, setUploadingProductImg] = useState(false);
-
-  // Admin Emails State
-  const [newAdminInput, setNewAdminInput] = useState('');
-  const [isSavingAdmin, setIsSavingAdmin] = useState(false);
-
-  // Sign-In Handlers (Admin only)
-  const handleGoogleLogin = async () => {
-    setAuthError(null);
-    setAuthLoading(true);
-    const res = await loginAdminWithGoogle();
-    setAuthLoading(false);
-    if (!res.success && res.error) {
-      setAuthError(res.error);
-    }
-  };
-
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setAuthLoading(true);
-    const ok = await loginWithEmail(emailInput, passwordInput);
-    setAuthLoading(false);
-    if (!ok) {
-      setAuthError('Sign in failed. Verify your email/password in Firebase Authentication.');
-    }
-  };
-
-  // Upload image helper (Firebase Storage -> URL)
-  const handleImageUpload = async (file: File, folder: string): Promise<string | null> => {
+function useImageUpload() {
+  const [uploading, setUploading] = useState(false);
+  const upload = async (file: File, path: string): Promise<string | null> => {
+    setUploading(true);
     try {
-      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-      const fileRef = storageRef(storage, `${folder}/${safeName}`);
-      await uploadBytes(fileRef, file);
-      const url = await getDownloadURL(fileRef);
+      const ref = storageRef(storage, path);
+      await uploadBytes(ref, file);
+      const url = await getDownloadURL(ref);
       return url;
-    } catch (err: any) {
-      addToast({
-        title: 'Image Upload Note',
-        message: err?.message || 'Could not upload to Firebase Storage. You can paste a direct https:// image URL instead.',
-        type: 'warning',
-      });
+    } catch (e) {
+      console.error('Upload failed', e);
       return null;
+    } finally {
+      setUploading(false);
     }
   };
+  return { upload, uploading };
+}
 
-  // Hero Handlers
-  const handleSaveHero = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSavingHero(true);
-    const res = await updateHeroConfig(draftHero);
-    setIsSavingHero(false);
-    addToast({
-      title: res.cloudSynced ? 'Hero Updated & Synced' : 'Hero Saved Locally',
-      message: res.cloudSynced
-        ? 'Homepage hero text and slides are live across Firestore.'
-        : res.error || 'Saved in browser storage.',
-      type: res.cloudSynced ? 'success' : 'info',
-    });
-  };
+// ─── Blank product template ──────────────────────────────────────────────────
+const blankProduct = (category: ProductCategory): Omit<Product, 'id'> => ({
+  name: '',
+  tagline: '',
+  description: '',
+  price: 0,
+  category,
+  rating: 5,
+  reviewCount: 0,
+  images: [],
+  inStock: true,
+  stockCount: 10,
+  tags: [],
+  details: {},
+  reviews: [],
+});
 
-  const handleSlideChange = (idx: number, field: keyof HeroSlide, value: string) => {
-    const nextSlides = [...draftHero.slides];
-    nextSlides[idx] = { ...nextSlides[idx], [field]: value };
-    setDraftHero({ ...draftHero, slides: nextSlides });
-  };
-
-  const handleAddSlide = () => {
-    const num = draftHero.slides.length + 1;
-    const newSlide: HeroSlide = {
-      id: `slide-${Date.now()}`,
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1280&q=75',
-      label: `0${num} · NEW SLIDE`,
-      caption: 'Luxury Hair & Style Showcase',
-    };
-    setDraftHero({ ...draftHero, slides: [...draftHero.slides, newSlide] });
-  };
-
-  const handleMoveSlide = (idx: number, dir: -1 | 1) => {
-    const target = idx + dir;
-    if (target < 0 || target >= draftHero.slides.length) return;
-    const nextSlides = [...draftHero.slides];
-    const [moved] = nextSlides.splice(idx, 1);
-    nextSlides.splice(target, 0, moved);
-    setDraftHero({ ...draftHero, slides: nextSlides });
-  };
-
-  const handleDeleteSlide = (idx: number) => {
-    const nextSlides = draftHero.slides.filter((_, i) => i !== idx);
-    setDraftHero({ ...draftHero, slides: nextSlides });
-  };
-
-  // Product Handlers
-  const openEditProduct = (prod: Product) => {
-    setIsNewProduct(false);
-    setEditingProduct({ ...prod, images: [...prod.images] });
-    setNgnPriceInput(String(Math.round(prod.price * NGN_RATE)));
-    setNgnOriginalPriceInput(prod.originalPrice ? String(Math.round(prod.originalPrice * NGN_RATE)) : '');
-  };
-
-  const openNewProduct = () => {
-    setIsNewProduct(true);
-    setEditingProduct({
-      id: `prod-${Date.now()}`,
-      name: '',
-      tagline: '',
-      description: '',
-      price: 10,
-      category: 'jewelry',
-      subCategory: 'Fine Jewelry',
-      rating: 5.0,
-      reviewCount: 0,
-      images: ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=75'],
-      inStock: true,
-      stockCount: 15,
-      tags: [],
-      details: {},
-      reviews: [],
-    });
-    setNgnPriceInput('15500');
-    setNgnOriginalPriceInput('');
-  };
-
-  const handleSaveProduct = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editingProduct) return;
-    if (!editingProduct.name.trim()) {
-      addToast({ title: 'Missing Name', message: 'Please enter a product name.', type: 'warning' });
-      return;
-    }
-
-    const parsedNgn = Number(ngnPriceInput.replace(/,/g, '')) || 0;
-    const usdBase = Number((parsedNgn / NGN_RATE).toFixed(4));
-    const parsedOrigNgn = Number(ngnOriginalPriceInput.replace(/,/g, '')) || 0;
-    const usdOrigBase = parsedOrigNgn > parsedNgn ? Number((parsedOrigNgn / NGN_RATE).toFixed(4)) : undefined;
-
-    const cleanImages = editingProduct.images.map((u) => u.trim()).filter(Boolean);
-    const finalized: Product = {
-      ...editingProduct,
-      price: usdBase,
-      originalPrice: usdOrigBase,
-      images:
-        cleanImages.length > 0
-          ? cleanImages
-          : ['https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=75'],
-    };
-
-    const nextProducts = isNewProduct
-      ? [finalized, ...products]
-      : products.map((p) => (p.id === finalized.id ? finalized : p));
-
-    setIsSavingProducts(true);
-    const res = await saveProductsCatalog(nextProducts);
-    setIsSavingProducts(false);
-    setEditingProduct(null);
-    addToast({
-      title: res.cloudSynced ? 'Product Saved to Cloud' : 'Product Saved Locally',
-      message: `${finalized.name} updated.`,
-      type: res.cloudSynced ? 'success' : 'info',
-    });
-  };
-
-  const handleDeleteProduct = async (id: string, name: string) => {
-    const nextProducts = products.filter((p) => p.id !== id);
-    const res = await saveProductsCatalog(nextProducts);
-    addToast({
-      title: 'Product Removed',
-      message: `${name} was removed (${res.cloudSynced ? 'Firestore synced' : 'Local cache'}).`,
-      type: 'info',
-    });
-  };
-
-  // Admin Management Handlers
-  const handleAddAdmin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newAdminInput.trim()) return;
-    setIsSavingAdmin(true);
-    const res = await addAdminEmail(newAdminInput);
-    setIsSavingAdmin(false);
-    if (!res.error || res.cloudSynced) {
-      setNewAdminInput('');
-      addToast({
-        title: 'Admin Added',
-        message: `${newAdminInput.trim().toLowerCase()} now has admin access.`,
-        type: 'success',
-      });
-    } else {
-      addToast({
-        title: 'Admin Update Note',
-        message: res.error,
-        type: 'warning',
-      });
-    }
-  };
-
-  const filteredAdminProducts = products.filter((p) => {
-    const matchesCat = productCatFilter === 'all' || p.category === productCatFilter;
-    const q = productSearch.trim().toLowerCase();
-    const matchesQ =
-      !q ||
-      p.name.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q);
-    return matchesCat && matchesQ;
-  });
-
-  // --------------------------------------------------------------------------
-  // 1. UNAUTHENTICATED OR NON-ADMIN VIEW
-  // --------------------------------------------------------------------------
-  if (!user || !isAdmin) {
-    return (
-      <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
-        <div className="liquid-glass rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => navigateTo('home')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#d4af37] hover:underline cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Site</span>
-            </button>
-            <span className="px-2.5 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/30 text-[10px] font-mono uppercase text-[#d4af37]">
-              Admin Portal
-            </span>
-          </div>
-
-          <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center mx-auto text-[#d4af37]">
-              <ShieldCheck className="w-6 h-6" />
+// ─── Product Row ─────────────────────────────────────────────────────────────
+const ProductRow: React.FC<{
+  product: Product;
+  onEdit: (p: Product) => void;
+  onDelete: (id: string) => void;
+}> = ({ product, onEdit, onDelete }) => (
+  <tr className="border-b border-white/[0.06] hover:bg-white/[0.03] transition-colors">
+    <td className="py-3 px-4">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-lg overflow-hidden bg-white/10 shrink-0">
+          {product.images[0] ? (
+            <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <Package className="w-4 h-4 text-white/30" />
             </div>
-            <h1 className="font-headline text-2xl font-bold">Stylux Arena Admin</h1>
-            <p className="text-xs opacity-70 leading-relaxed">
-              Sign in with an authorized admin account ({ROOT_ADMIN_EMAIL}) to edit hero texts, slides, products, and admins. Visitors never need to sign in.
-            </p>
-          </div>
+          )}
+        </div>
+        <div>
+          <p className="text-white text-sm font-medium leading-tight">{product.name}</p>
+          <p className="text-white/40 text-[11px] mt-0.5">{product.tagline}</p>
+        </div>
+      </div>
+    </td>
+    <td className="py-3 px-4 text-white/60 text-sm">{product.category}</td>
+    <td className="py-3 px-4 text-white text-sm font-mono">{formatNGN(product.price)}</td>
+    <td className="py-3 px-4">{statusBadge(product.inStock)}</td>
+    <td className="py-3 px-4">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onEdit(product)}
+          className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-[#d4af37] transition-colors"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+        <button
+          onClick={() => onDelete(product.id)}
+          className="p-1.5 rounded-lg hover:bg-red-500/10 text-white/50 hover:text-red-400 transition-colors"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </td>
+  </tr>
+);
 
-          {user && !isAdmin && (
-            <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 space-y-2 text-xs">
-              <div className="flex items-center gap-2 font-semibold text-rose-400">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>Access Restricted</span>
+// ─── Service Row ─────────────────────────────────────────────────────────────
+const ServiceRow: React.FC<{
+  service: BeautyService;
+  onEdit: (s: BeautyService) => void;
+  onDelete: (id: string) => void;
+}> = ({ service, onEdit, onDelete }) => (
+  <tr className="border-b border-white/[0.06] hover:bg-white/[0.03] transition-colors">
+    <td className="py-3 px-4">
+      <p className="text-white text-sm font-medium">{service.title}</p>
+      <p className="text-white/40 text-[11px] mt-0.5">{service.category}</p>
+    </td>
+    <td className="py-3 px-4 text-white/60 text-sm">{service.durationMinutes} min</td>
+    <td className="py-3 px-4 text-white text-sm font-mono">{formatNGN(service.price)}</td>
+    <td className="py-3 px-4 text-white/60 text-sm font-mono">{formatNGN(service.deposit)}</td>
+    <td className="py-3 px-4">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onEdit(service)}
+          className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-[#d4af37] transition-colors"
+        >
+          <Pencil className="w-3.5 h-3.5" />
+        </button>
+        <button
+          onClick={() => onDelete(service.id)}
+          className="p-1.5 rounded-lg hover:bg-red-500/10 text-white/50 hover:text-red-400 transition-colors"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </td>
+  </tr>
+);
+
+// ─── Product Edit Modal ───────────────────────────────────────────────────────
+const ProductEditModal: React.FC<{
+  product: Product | null;
+  category: ProductCategory;
+  onSave: (p: Product) => void;
+  onClose: () => void;
+}> = ({ product, category, onSave, onClose }) => {
+  const { upload, uploading } = useImageUpload();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const isNew = !product;
+  const [form, setForm] = useState<Product>(
+    product ?? { id: `prod_${Date.now()}`, ...blankProduct(category) }
+  );
+
+  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = await upload(file, `products/${form.id}/${file.name}`);
+    if (url) setForm(f => ({ ...f, images: [url, ...f.images.slice(1)] }));
+  };
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative bg-[#111118] border border-white/10 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-5 border-b border-white/10">
+          <h3 className="text-white font-semibold">{isNew ? 'Add Product' : 'Edit Product'}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          {/* Image upload */}
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Product Image</label>
+            <div className="flex gap-3 items-center">
+              <div className="w-16 h-16 rounded-xl bg-white/[0.06] border border-white/10 overflow-hidden">
+                {form.images[0] ? (
+                  <img src={form.images[0]} className="w-full h-full object-cover" alt="" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Package className="w-6 h-6 text-white/20" />
+                  </div>
+                )}
               </div>
-              <p className="opacity-80">
-                Signed in as <strong>{user.email}</strong>, which is not on the admin allowlist.
-              </p>
-              <button
-                type="button"
-                onClick={logout}
-                className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
-              >
-                Sign Out &amp; Switch Account
-              </button>
+              <div className="flex-1 space-y-2">
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  disabled={uploading}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-white/[0.06] hover:bg-white/10 border border-white/10 rounded-lg text-white/70 text-xs transition-colors disabled:opacity-50"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  {uploading ? 'Uploading…' : 'Upload Photo'}
+                </button>
+                <input
+                  value={form.images[0] ?? ''}
+                  onChange={e => setForm(f => ({ ...f, images: [e.target.value, ...f.images.slice(1)] }))}
+                  placeholder="Or paste image URL"
+                  className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-white/80 text-xs placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+                />
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
+              </div>
             </div>
-          )}
-
-          {authError && (
-            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300">
-              {authError}
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <button
-              type="button"
-              disabled={authLoading}
-              onClick={handleGoogleLogin}
-              className="w-full py-3.5 px-5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-lg cursor-pointer disabled:opacity-60"
-            >
-              <span>{authLoading ? 'Signing in...' : 'Sign In with Google'}</span>
-            </button>
-
-            <div className="flex items-center gap-3 text-[11px] opacity-40">
-              <div className="h-px flex-1 bg-current" />
-              <span>OR EMAIL</span>
-              <div className="h-px flex-1 bg-current" />
-            </div>
-
-            <form onSubmit={handleEmailLogin} className="space-y-3">
-              <input
-                type="email"
-                required
-                placeholder="Admin email (e.g. devtonicllc@gmail.com)"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                className={`w-full px-4 py-3 rounded-xl border text-xs outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              />
-              <input
-                type="password"
-                required
-                placeholder="Password"
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                className={`w-full px-4 py-3 rounded-xl border text-xs outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              />
-              <button
-                type="submit"
-                disabled={authLoading}
-                className={`w-full py-3 rounded-full border text-xs font-semibold uppercase tracking-wider cursor-pointer ${
-                  isLight
-                    ? 'border-black/15 bg-black/5 hover:bg-black/10 text-black'
-                    : 'border-white/15 bg-white/5 hover:bg-white/10 text-white'
-                }`}
-              >
-                Sign In with Email
-              </button>
-            </form>
           </div>
+          {/* Name */}
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Product Name *</label>
+            <input
+              value={form.name}
+              onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+              placeholder="e.g. Brazilian Lace Frontal Wig"
+            />
+          </div>
+          {/* Tagline */}
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Tagline</label>
+            <input
+              value={form.tagline}
+              onChange={e => setForm(f => ({ ...f, tagline: e.target.value }))}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+              placeholder="Short description"
+            />
+          </div>
+          {/* Description */}
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Description</label>
+            <textarea
+              value={form.description}
+              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+              rows={3}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40 resize-none"
+              placeholder="Full product description"
+            />
+          </div>
+          {/* Price + Stock */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-white/60 text-xs mb-1.5">Price (USD)</label>
+              <input
+                type="number"
+                min={0}
+                value={form.price}
+                onChange={e => setForm(f => ({ ...f, price: parseFloat(e.target.value) || 0 }))}
+                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+              />
+            </div>
+            <div>
+              <label className="block text-white/60 text-xs mb-1.5">Stock Count</label>
+              <input
+                type="number"
+                min={0}
+                value={form.stockCount}
+                onChange={e => setForm(f => ({ ...f, stockCount: parseInt(e.target.value) || 0 }))}
+                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+              />
+            </div>
+          </div>
+          {/* In stock toggle */}
+          <div className="flex items-center justify-between">
+            <span className="text-white/60 text-sm">In Stock / Active</span>
+            <button
+              onClick={() => setForm(f => ({ ...f, inStock: !f.inStock }))}
+              className={`w-11 h-6 rounded-full transition-colors relative ${form.inStock ? 'bg-emerald-500' : 'bg-white/20'}`}
+            >
+              <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form.inStock ? 'translate-x-5' : 'translate-x-0.5'}`} />
+            </button>
+          </div>
+          {/* Price preview */}
+          <div className="bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-xl p-3">
+            <p className="text-white/50 text-xs">Price in Naira</p>
+            <p className="text-[#d4af37] text-xl font-bold font-mono mt-0.5">{formatNGN(form.price)}</p>
+          </div>
+        </div>
+        <div className="flex gap-3 p-5 border-t border-white/10">
+          <button
+            onClick={onClose}
+            className="flex-1 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-white/60 text-sm transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => { onSave(form); onClose(); }}
+            disabled={!form.name}
+            className="flex-1 py-2 rounded-xl bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold transition-colors disabled:opacity-40"
+          >
+            {isNew ? 'Add Product' : 'Save Changes'}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// ─── Service Edit Modal ───────────────────────────────────────────────────────
+const ServiceEditModal: React.FC<{
+  service: BeautyService | null;
+  onSave: (s: BeautyService) => void;
+  onClose: () => void;
+}> = ({ service, onSave, onClose }) => {
+  const isNew = !service;
+  const [form, setForm] = useState<BeautyService>(
+    service ?? {
+      id: `srv_${Date.now()}`,
+      title: '', category: 'Hair Install', durationMinutes: 60,
+      price: 0, deposit: 0, description: '', image: '', includes: [],
+    }
+  );
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-md" />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative bg-[#111118] border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between p-5 border-b border-white/10">
+          <h3 className="text-white font-semibold">{isNew ? 'Add Service' : 'Edit Service'}</h3>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-white/50 hover:text-white transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Service Title *</label>
+            <input
+              value={form.title}
+              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+              placeholder="e.g. HD Frontal Lace Wig Install"
+            />
+          </div>
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Category</label>
+            <select
+              value={form.category}
+              onChange={e => setForm(f => ({ ...f, category: e.target.value as BeautyService['category'] }))}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+            >
+              {['Hair Install', 'Customization', 'Styling', 'Lashes & Makeup', 'Maintenance'].map(c => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-white/60 text-xs mb-1.5">Duration (min)</label>
+              <input
+                type="number" min={15} step={15} value={form.durationMinutes}
+                onChange={e => setForm(f => ({ ...f, durationMinutes: parseInt(e.target.value) || 60 }))}
+                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+              />
+            </div>
+            <div>
+              <label className="block text-white/60 text-xs mb-1.5">Price (USD)</label>
+              <input
+                type="number" min={0} value={form.price}
+                onChange={e => setForm(f => ({ ...f, price: parseFloat(e.target.value) || 0 }))}
+                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+              />
+            </div>
+            <div>
+              <label className="block text-white/60 text-xs mb-1.5">Deposit (USD)</label>
+              <input
+                type="number" min={0} value={form.deposit}
+                onChange={e => setForm(f => ({ ...f, deposit: parseFloat(e.target.value) || 0 }))}
+                className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-white/60 text-xs mb-1.5">Description</label>
+            <textarea
+              value={form.description}
+              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+              rows={3}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40 resize-none"
+            />
+          </div>
+          <div className="bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-xl p-3 grid grid-cols-2 gap-2">
+            <div>
+              <p className="text-white/50 text-xs">Service Price</p>
+              <p className="text-[#d4af37] text-lg font-bold font-mono">{formatNGN(form.price)}</p>
+            </div>
+            <div>
+              <p className="text-white/50 text-xs">Deposit</p>
+              <p className="text-[#d4af37] text-lg font-bold font-mono">{formatNGN(form.deposit)}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-3 p-5 border-t border-white/10">
+          <button onClick={onClose} className="flex-1 py-2 rounded-xl bg-white/[0.06] hover:bg-white/10 text-white/60 text-sm transition-colors">Cancel</button>
+          <button
+            onClick={() => { onSave(form); onClose(); }}
+            disabled={!form.title}
+            className="flex-1 py-2 rounded-xl bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold transition-colors disabled:opacity-40"
+          >
+            {isNew ? 'Add Service' : 'Save Changes'}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// ─── Products Section ─────────────────────────────────────────────────────────
+const ProductsSection: React.FC<{ category: ProductCategory; label: string }> = ({ category, label }) => {
+  const { products, saveProductsCatalog, addToast } = useShop();
+  const [search, setSearch] = useState('');
+  const [stockFilter, setStockFilter] = useState<'all' | 'active' | 'out'>('all');
+  const [editProduct, setEditProduct] = useState<Product | null | 'new'>(null);
+
+  const categoryProducts = products.filter(p =>
+    p.category === category &&
+    (search === '' || p.name.toLowerCase().includes(search.toLowerCase())) &&
+    (stockFilter === 'all' || (stockFilter === 'active' ? p.inStock : !p.inStock))
+  );
+
+  const handleSave = async (updated: Product) => {
+    const existing = products.find(p => p.id === updated.id);
+    const next = existing
+      ? products.map(p => p.id === updated.id ? updated : p)
+      : [...products, updated];
+    const { cloudSynced, error } = await saveProductsCatalog(next);
+    addToast({ title: cloudSynced ? 'Saved to Firestore ✓' : 'Saved locally', message: error, type: cloudSynced ? 'success' : 'warning' });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this product?')) return;
+    const next = products.filter(p => p.id !== id);
+    await saveProductsCatalog(next);
+    addToast({ title: 'Product deleted', type: 'success' });
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex flex-col sm:flex-row gap-3 mb-5 items-start sm:items-center justify-between">
+        <div className="flex gap-2 flex-1 w-full sm:max-w-md">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search products…"
+              className="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+            />
+          </div>
+          <select
+            value={stockFilter}
+            onChange={e => setStockFilter(e.target.value as typeof stockFilter)}
+            className="bg-white/[0.05] border border-white/10 rounded-xl px-3 py-2 text-white/70 text-sm outline-none"
+          >
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="out">Out of Stock</option>
+          </select>
+        </div>
+        <button
+          onClick={() => setEditProduct('new')}
+          className="flex items-center gap-2 px-4 py-2 bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold rounded-xl transition-colors shrink-0"
+        >
+          <Plus className="w-4 h-4" /> Add {label}
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-auto rounded-xl border border-white/[0.08] bg-white/[0.02]">
+        {categoryProducts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 text-white/30">
+            <Package className="w-10 h-10 mb-3" />
+            <p className="text-sm">No {label} products yet</p>
+            <button
+              onClick={() => setEditProduct('new')}
+              className="mt-4 px-4 py-2 rounded-xl border border-[#d4af37]/30 text-[#d4af37] text-sm hover:bg-[#d4af37]/10 transition-colors"
+            >
+              Add first product
+            </button>
+          </div>
+        ) : (
+          <table className="w-full text-left min-w-[600px]">
+            <thead>
+              <tr className="border-b border-white/[0.08]">
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Product</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Category</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Price</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Status</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categoryProducts.map(p => (
+                <ProductRow key={p.id} product={p} onEdit={setEditProduct} onDelete={handleDelete} />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <p className="text-white/30 text-xs mt-3">{categoryProducts.length} product{categoryProducts.length !== 1 ? 's' : ''} in {label}</p>
+
+      <AnimatePresence>
+        {editProduct && (
+          <ProductEditModal
+            product={editProduct === 'new' ? null : editProduct}
+            category={category}
+            onSave={handleSave}
+            onClose={() => setEditProduct(null)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+// ─── Hair Services Section ────────────────────────────────────────────────────
+const HairServicesSection: React.FC = () => {
+  const { services, saveServicesCatalog, addToast } = useShop();
+  const [search, setSearch] = useState('');
+  const [editService, setEditService] = useState<BeautyService | null | 'new'>(null);
+
+  const filtered = services.filter(s =>
+    search === '' || s.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleSave = async (updated: BeautyService) => {
+    const existing = services.find(s => s.id === updated.id);
+    const next = existing
+      ? services.map(s => s.id === updated.id ? updated : s)
+      : [...services, updated];
+    const { cloudSynced, error } = await saveServicesCatalog(next);
+    addToast({ title: cloudSynced ? 'Service saved ✓' : 'Saved locally', message: error, type: cloudSynced ? 'success' : 'warning' });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Delete this service?')) return;
+    const next = services.filter(s => s.id !== id);
+    await saveServicesCatalog(next);
+    addToast({ title: 'Service deleted', type: 'success' });
+  };
+
+  const handleInitialize = async () => {
+    const { BEAUTY_SERVICES } = await import('../data/services');
+    const { cloudSynced } = await saveServicesCatalog(BEAUTY_SERVICES);
+    addToast({ title: cloudSynced ? 'Services initialized ✓' : 'Saved locally', type: 'success' });
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex flex-col sm:flex-row gap-3 mb-5 items-start sm:items-center justify-between">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search services…"
+            className="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+          />
+        </div>
+        <div className="flex gap-2">
+          {services.length === 0 && (
+            <button
+              onClick={handleInitialize}
+              className="flex items-center gap-2 px-3 py-2 border border-white/10 hover:bg-white/[0.06] text-white/60 text-sm rounded-xl transition-colors"
+            >
+              <Database className="w-3.5 h-3.5" /> Initialize Defaults
+            </button>
+          )}
+          <button
+            onClick={() => setEditService('new')}
+            className="flex items-center gap-2 px-4 py-2 bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold rounded-xl transition-colors"
+          >
+            <Plus className="w-4 h-4" /> Add Service
+          </button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto rounded-xl border border-white/[0.08] bg-white/[0.02]">
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 text-white/30">
+            <Scissors className="w-10 h-10 mb-3" />
+            <p className="text-sm">No services yet. Add one or initialize from defaults.</p>
+          </div>
+        ) : (
+          <table className="w-full text-left min-w-[600px]">
+            <thead>
+              <tr className="border-b border-white/[0.08]">
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Service</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Duration</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Price</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Deposit</th>
+                <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map(s => (
+                <ServiceRow key={s.id} service={s} onEdit={setEditService} onDelete={handleDelete} />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <p className="text-white/30 text-xs mt-3">{filtered.length} service{filtered.length !== 1 ? 's' : ''}</p>
+
+      <AnimatePresence>
+        {editService && (
+          <ServiceEditModal
+            service={editService === 'new' ? null : editService}
+            onSave={handleSave}
+            onClose={() => setEditService(null)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+// ─── Dashboard Section ────────────────────────────────────────────────────────
+const DashboardSection: React.FC = () => {
+  const { products, services, activeVisitorCount, siteMeta, cloudStatus, saveProductsCatalog, saveServicesCatalog, addToast } = useShop();
+
+  const handleSeedFirestore = async () => {
+    const { PRODUCTS } = await import('../data/products');
+    const { BEAUTY_SERVICES } = await import('../data/services');
+    const r1 = await saveProductsCatalog(PRODUCTS);
+    const r2 = await saveServicesCatalog(BEAUTY_SERVICES);
+    addToast({
+      title: (r1.cloudSynced && r2.cloudSynced) ? 'Firestore seeded ✓' : 'Saved locally',
+      type: (r1.cloudSynced && r2.cloudSynced) ? 'success' : 'warning',
+    });
+  };
+
+  const stats = [
+    { label: 'Total Products', value: products.length, icon: <Package className="w-5 h-5" />, sub: `${products.filter(p => p.inStock).length} active` },
+    { label: 'Hair Services', value: services.length, icon: <Scissors className="w-5 h-5" />, sub: 'in catalog' },
+    { label: 'Live Visitors', value: activeVisitorCount, icon: <TrendingUp className="w-5 h-5" />, sub: 'active sessions' },
+    { label: 'Revision', value: siteMeta.revisionNumber, icon: <RefreshCw className="w-5 h-5" />, sub: siteMeta.version },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map(s => (
+          <div key={s.label} className="bg-white/[0.04] border border-white/[0.08] rounded-2xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-white/40 text-xs uppercase tracking-wider">{s.label}</span>
+              <span className="text-[#d4af37]/70">{s.icon}</span>
+            </div>
+            <p className="text-3xl font-bold text-white">{s.value}</p>
+            <p className="text-white/40 text-xs mt-1">{s.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h4 className="text-white font-medium">Database Status</h4>
+            <p className="text-white/40 text-sm mt-0.5">Firestore real-time sync</p>
+          </div>
+          <span className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+            cloudStatus === 'connected' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'
+          }`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${cloudStatus === 'connected' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+            {cloudStatus === 'connected' ? 'Connected' : 'Local mode'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="bg-white/[0.03] rounded-xl p-3">
+            <p className="text-white/40 text-xs mb-1">Last Updated</p>
+            <p className="text-white text-sm">{new Date(siteMeta.lastUpdatedAt).toLocaleString()}</p>
+          </div>
+          <div className="bg-white/[0.03] rounded-xl p-3">
+            <p className="text-white/40 text-xs mb-1">Version</p>
+            <p className="text-white text-sm font-mono">{siteMeta.version} · Rev {siteMeta.revisionNumber}</p>
+          </div>
+        </div>
+
+        <button
+          onClick={handleSeedFirestore}
+          className="mt-4 flex items-center gap-2 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 rounded-xl text-white/70 text-sm transition-colors"
+        >
+          <Database className="w-4 h-4" />
+          Initialize Firestore with Default Data
+        </button>
+      </div>
+
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-5">
+        <h4 className="text-white font-medium mb-3">Category Breakdown</h4>
+        <div className="space-y-2">
+          {[
+            { cat: 'Wigs & Hair', key: 'wigs' as ProductCategory },
+            { cat: 'Jewelry & Watches', key: 'jewelry' as ProductCategory },
+            { cat: 'Clothing', key: 'clothing' as ProductCategory },
+            { cat: 'Handbags', key: 'handbags' as ProductCategory },
+            { cat: 'Fragrances', key: 'perfume' as ProductCategory },
+            { cat: 'Body Care', key: 'bodycream' as ProductCategory },
+          ].map(r => {
+            const count = products.filter(p => p.category === r.key).length;
+            const pct = products.length > 0 ? Math.round((count / products.length) * 100) : 0;
+            return (
+              <div key={r.cat} className="flex items-center gap-3">
+                <span className="text-white/60 text-sm w-40 shrink-0">{r.cat}</span>
+                <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                  <div className="h-full bg-[#d4af37]/60 rounded-full" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="text-white/60 text-sm font-mono w-10 text-right">{count}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Users Section ────────────────────────────────────────────────────────────
+const UsersSection: React.FC = () => {
+  const { adminEmails, addAdminEmail, removeAdminEmail, addToast } = useShop();
+  const [newEmail, setNewEmail] = useState('');
+  const [adding, setAdding] = useState(false);
+
+  const handleAdd = async () => {
+    if (!newEmail.includes('@')) return;
+    setAdding(true);
+    const { cloudSynced, error } = await addAdminEmail(newEmail);
+    setAdding(false);
+    setNewEmail('');
+    addToast({ title: cloudSynced ? 'Admin added ✓' : 'Saved locally', message: error, type: cloudSynced ? 'success' : 'warning' });
+  };
+
+  const handleRemove = async (email: string) => {
+    if (!confirm(`Remove ${email} from admins?`)) return;
+    const { cloudSynced, error } = await removeAdminEmail(email);
+    addToast({ title: cloudSynced ? 'Admin removed' : error || 'Cannot remove', type: cloudSynced ? 'success' : 'warning' });
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl overflow-hidden">
+        <div className="p-4 border-b border-white/[0.08]">
+          <h4 className="text-white font-medium">Admin Users</h4>
+          <p className="text-white/40 text-sm mt-0.5">These emails have full admin access</p>
+        </div>
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-white/[0.06]">
+              <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider text-left">Email</th>
+              <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider text-left">Role</th>
+              <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider text-left">Status</th>
+              <th className="py-3 px-4 text-white/40 text-xs font-medium uppercase tracking-wider text-left">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {adminEmails.map((email, i) => (
+              <tr key={email} className="border-b border-white/[0.05] hover:bg-white/[0.02] transition-colors">
+                <td className="py-3 px-4">
+                  <p className="text-white text-sm">{email}</p>
+                </td>
+                <td className="py-3 px-4">
+                  <span className="text-[#d4af37] text-xs font-semibold uppercase tracking-wider">
+                    {i === 0 ? 'Super Admin' : 'Admin'}
+                  </span>
+                </td>
+                <td className="py-3 px-4">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Active
+                  </span>
+                </td>
+                <td className="py-3 px-4">
+                  {i === 0 ? (
+                    <span className="text-white/20 text-xs">Protected</span>
+                  ) : (
+                    <button
+                      onClick={() => handleRemove(email)}
+                      className="p-1.5 rounded-lg hover:bg-red-500/10 text-white/50 hover:text-red-400 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-5">
+        <h4 className="text-white font-medium mb-3">Add Admin</h4>
+        <div className="flex gap-2">
+          <input
+            value={newEmail}
+            onChange={e => setNewEmail(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && handleAdd()}
+            placeholder="admin@email.com"
+            type="email"
+            className="flex-1 bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2 text-white text-sm placeholder-white/30 outline-none focus:border-[#d4af37]/40"
+          />
+          <button
+            onClick={handleAdd}
+            disabled={adding || !newEmail.includes('@')}
+            className="flex items-center gap-2 px-4 py-2 bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold rounded-xl transition-colors disabled:opacity-40"
+          >
+            {adding ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Hero Section ─────────────────────────────────────────────────────────────
+const HeroSection: React.FC = () => {
+  const { heroConfig, updateHeroConfig, addToast } = useShop();
+  const [form, setForm] = useState(heroConfig);
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    setSaving(true);
+    const { cloudSynced, error } = await updateHeroConfig(form);
+    setSaving(false);
+    addToast({ title: cloudSynced ? 'Hero updated ✓' : 'Saved locally', message: error, type: cloudSynced ? 'success' : 'warning' });
+  };
+
+  return (
+    <div className="space-y-5 max-w-2xl">
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+        <h4 className="text-white font-medium">Hero Text</h4>
+        {[
+          { label: 'Title Line 1', key: 'titleLine1' as const },
+          { label: 'Title Highlight', key: 'titleHighlight' as const },
+          { label: 'Subtitle', key: 'subtitle' as const },
+          { label: 'CTA Label', key: 'primaryCtaLabel' as const },
+          { label: 'CTA Sub Label', key: 'primaryCtaSubLabel' as const },
+        ].map(({ label, key }) => (
+          <div key={key}>
+            <label className="block text-white/50 text-xs mb-1.5">{label}</label>
+            <input
+              value={form[key]}
+              onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+              className="w-full bg-white/[0.04] border border-white/10 rounded-xl px-3 py-2 text-white text-sm outline-none focus:border-[#d4af37]/40"
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h4 className="text-white font-medium">Hero Slides ({form.slides.length})</h4>
+          <button
+            onClick={() => setForm(f => ({
+              ...f,
+              slides: [...f.slides, { id: `slide_${Date.now()}`, image: '', label: '', caption: '' }]
+            }))}
+            className="flex items-center gap-1 px-3 py-1.5 bg-white/[0.06] hover:bg-white/10 border border-white/10 rounded-xl text-white/60 text-xs transition-colors"
+          >
+            <Plus className="w-3 h-3" /> Add Slide
+          </button>
+        </div>
+        <div className="space-y-3">
+          {form.slides.map((slide, i) => (
+            <div key={slide.id} className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-white/40 text-xs">Slide {i + 1}</span>
+                <button
+                  onClick={() => setForm(f => ({ ...f, slides: f.slides.filter((_, j) => j !== i) }))}
+                  className="p-1 rounded hover:bg-red-500/10 text-white/30 hover:text-red-400 transition-colors"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+              {(['image', 'label', 'caption'] as const).map(field => (
+                <input
+                  key={field}
+                  value={(slide as any)[field]}
+                  onChange={e => setForm(f => ({
+                    ...f,
+                    slides: f.slides.map((s, j) => j === i ? { ...s, [field]: e.target.value } : s)
+                  }))}
+                  placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
+                  className="w-full bg-white/[0.04] border border-white/10 rounded-lg px-3 py-1.5 text-white text-xs outline-none focus:border-[#d4af37]/40"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <button
+        onClick={handleSave}
+        disabled={saving}
+        className="flex items-center gap-2 px-6 py-2.5 bg-[#d4af37] hover:bg-[#c9a832] text-black text-sm font-semibold rounded-xl transition-colors disabled:opacity-50"
+      >
+        {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        {saving ? 'Saving…' : 'Save Hero Config'}
+      </button>
+    </div>
+  );
+};
+
+// ─── Sidebar Nav Items ────────────────────────────────────────────────────────
+const NAV_ITEMS: NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { id: 'hair-services', label: 'Hair Services', icon: <Scissors className="w-4 h-4" /> },
+  { id: 'wigs', label: 'Wigs & Hair', icon: <Sparkles className="w-4 h-4" /> },
+  { id: 'jewelry', label: 'Jewelry & Watches', icon: <Gem className="w-4 h-4" /> },
+  { id: 'clothing', label: 'Clothing', icon: <Shirt className="w-4 h-4" /> },
+  { id: 'handbags', label: 'Handbags', icon: <ShoppingBag className="w-4 h-4" /> },
+  { id: 'perfume', label: 'Fragrances', icon: <Star className="w-4 h-4" /> },
+  { id: 'bodycream', label: 'Body Care', icon: <Package className="w-4 h-4" /> },
+  { id: 'hero', label: 'Hero & Carousel', icon: <Sliders className="w-4 h-4" /> },
+  { id: 'users', label: 'User Management', icon: <Users className="w-4 h-4" /> },
+];
+
+const SECTION_TITLES: Record<AdminSection, string> = {
+  dashboard: 'Dashboard',
+  'hair-services': 'Hair Services',
+  wigs: 'Wigs & Hair',
+  jewelry: 'Jewelry & Watches',
+  clothing: 'Clothing',
+  handbags: 'Handbags',
+  perfume: 'Fragrances',
+  bodycream: 'Body Care',
+  portfolio: 'Portfolio & Media',
+  hero: 'Hero & Carousel',
+  users: 'User Management',
+  settings: 'Settings',
+};
+
+// ─── Main AdminPage ───────────────────────────────────────────────────────────
+export const AdminPage: React.FC = () => {
+  const { user, isAdmin, navigateTo, logout, products, services, siteMeta, activeVisitorCount } = useShop();
+  const [section, setSection] = useState<AdminSection>('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-[#0b0b0e] flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <AlertTriangle className="w-12 h-12 text-[#d4af37] mx-auto" />
+          <h2 className="text-white text-xl font-semibold">Admin Access Required</h2>
+          <p className="text-white/50 text-sm">You need admin privileges to view this page.</p>
+          <button
+            onClick={() => navigateTo('home')}
+            className="px-6 py-2.5 bg-[#d4af37] text-black rounded-xl text-sm font-semibold"
+          >
+            Go Home
+          </button>
         </div>
       </div>
     );
   }
 
-  // --------------------------------------------------------------------------
-  // 2. AUTHORIZED ADMIN DASHBOARD
-  // --------------------------------------------------------------------------
+  const renderSection = () => {
+    switch (section) {
+      case 'dashboard': return <DashboardSection />;
+      case 'hair-services': return <HairServicesSection />;
+      case 'wigs': return <ProductsSection category="wigs" label="Wigs & Hair" />;
+      case 'jewelry': return <ProductsSection category="jewelry" label="Jewelry & Watches" />;
+      case 'clothing': return <ProductsSection category="clothing" label="Clothing" />;
+      case 'handbags': return <ProductsSection category="handbags" label="Handbags" />;
+      case 'perfume': return <ProductsSection category="perfume" label="Fragrances" />;
+      case 'bodycream': return <ProductsSection category="bodycream" label="Body Care" />;
+      case 'hero': return <HeroSection />;
+      case 'users': return <UsersSection />;
+      default: return <DashboardSection />;
+    }
+  };
+
+  const getSectionMeta = () => {
+    if (section === 'dashboard') return `${products.length} products · ${services.length} services · ${activeVisitorCount} live`;
+    if (section === 'hair-services') return `${services.length} services in catalog`;
+    if (['wigs','jewelry','clothing','handbags','perfume','bodycream'].includes(section))
+      return `${products.filter(p => p.category === section as ProductCategory).length} items`;
+    return '';
+  };
+
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-8 pb-28 space-y-8 min-h-screen">
-      {/* Top Admin Header */}
-      <div className="liquid-glass-header rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/30 text-[10px] font-mono font-bold uppercase text-[#d4af37]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Admin Dashboard</span>
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-mono ${
-                cloudStatus === 'connected'
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                  : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
-              }`}
-            >
-              {cloudStatus === 'connected' ? <Cloud className="w-3 h-3" /> : <HardDrive className="w-3 h-3" />}
-              <span>{cloudStatus === 'connected' ? 'Firestore Live' : 'Local + Firestore Ready'}</span>
-            </span>
+    <div className="min-h-screen bg-[#0b0b0e] flex">
+      {/* Mobile overlay */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/60 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Sidebar */}
+      <aside className={`
+        fixed md:static inset-y-0 left-0 z-50 w-60 flex-shrink-0
+        bg-[#0d0d12] border-r border-white/[0.07] flex flex-col
+        transition-transform duration-300 ease-out
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+      `}>
+        {/* Logo */}
+        <div className="flex items-center gap-2.5 px-5 py-5 border-b border-white/[0.07]">
+          <div className="w-8 h-8 rounded-full border border-[#d4af37]/30 p-1 flex items-center justify-center bg-white/[0.04]">
+            <img src="/stylux-logo.png" alt="" className="w-full h-full object-contain" />
           </div>
-          <h1 className="font-headline text-2xl sm:text-3xl font-bold">Manage Stylux Arena</h1>
-          <p className="text-xs opacity-65">Signed in as {user.email}</p>
+          <div>
+            <p className="text-white text-xs font-bold tracking-widest uppercase">Stylux</p>
+            <p className="text-[#d4af37] text-[9px] tracking-widest uppercase">Admin Panel</p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => navigateTo('home')}
-            className={`px-4 py-2.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-              isLight ? 'border-black/15 hover:bg-black/5' : 'border-white/15 hover:bg-white/10'
-            }`}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>View Live Site</span>
-          </button>
+        {/* Nav items */}
+        <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+          {NAV_ITEMS.map(item => (
+            <button
+              key={item.id}
+              onClick={() => { setSection(item.id); setSidebarOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all text-left ${
+                section === item.id
+                  ? 'bg-[#d4af37]/15 text-[#d4af37] font-semibold'
+                  : 'text-white/50 hover:text-white hover:bg-white/[0.05]'
+              }`}
+            >
+              {item.icon}
+              {item.label}
+            </button>
+          ))}
+        </nav>
 
+        {/* User + sign out */}
+        <div className="border-t border-white/[0.07] p-4 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full overflow-hidden bg-[#d4af37]/20 shrink-0 flex items-center justify-center">
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-[#d4af37] text-xs font-bold">{user?.name?.[0] ?? 'A'}</span>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-white text-xs font-medium truncate">{user?.name ?? 'Admin'}</p>
+              <p className="text-[#d4af37] text-[10px]">Super Admin</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => navigateTo('home')}
+              className="flex-1 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.08] text-white/50 text-xs transition-colors"
+            >
+              ← Back to Site
+            </button>
+            <button
+              onClick={logout}
+              className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-red-500/10 text-white/50 hover:text-red-400 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar */}
+        <div className="flex items-center gap-4 px-5 py-4 border-b border-white/[0.07] bg-[#0b0b0e]/80 backdrop-blur-sm sticky top-0 z-30">
           <button
-            type="button"
-            onClick={logout}
-            className="px-4 py-2.5 rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            onClick={() => setSidebarOpen(v => !v)}
+            className="md:hidden p-2 rounded-lg hover:bg-white/[0.06] text-white/50 hover:text-white transition-colors"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <Menu className="w-4 h-4" />
           </button>
+          <div>
+            <h1 className="text-white font-semibold text-base">{SECTION_TITLES[section]}</h1>
+            <p className="text-white/40 text-xs mt-0.5">{getSectionMeta()}</p>
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden sm:flex items-center gap-1.5 text-white/30 text-xs">
+              <Clock className="w-3 h-3" />
+              Rev {siteMeta.revisionNumber}
+            </span>
+            <span className={`flex items-center gap-1.5 text-xs font-medium ${
+              activeVisitorCount > 0 ? 'text-emerald-400' : 'text-white/30'
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${activeVisitorCount > 0 ? 'bg-emerald-400 animate-pulse' : 'bg-white/20'}`} />
+              {activeVisitorCount} online
+            </span>
+          </div>
+        </div>
+
+        {/* Page body */}
+        <div className="flex-1 p-5 overflow-y-auto">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={section}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="h-full"
+            >
+              {renderSection()}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
-
-      {/* Admin Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {[
-          { id: 'hero', label: 'Hero & Carousel', icon: Layout },
-          { id: 'products', label: `Products (${products.length})`, icon: Package },
-          { id: 'admins', label: `Admins (${adminEmails.length})`, icon: Users },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`shrink-0 px-5 py-3 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer ${
-                active
-                  ? 'bg-[#d4af37] text-[#121216] shadow-[0_4px_16px_rgba(212,175,55,0.3)]'
-                  : 'liquid-glass hover:bg-white/10'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* =====================================================================
-          TAB 1: HERO SECTION TEXTS & CAROUSEL PICTURES
-         ===================================================================== */}
-      {activeTab === 'hero' && (
-        <form onSubmit={handleSaveHero} className="space-y-6">
-          <div className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 pb-4">
-              <div>
-                <h2 className="font-headline text-xl font-bold">Homepage Hero Text</h2>
-                <p className="text-xs opacity-65">Changes immediately update the main hero banner visitors see first.</p>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  await resetHeroConfig();
-                  addToast({ title: 'Hero Reset', message: 'Restored default hero copy and slides.', type: 'info' });
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-70 hover:opacity-100 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Defaults</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider opacity-70">Headline Line 1</label>
-                <input
-                  type="text"
-                  required
-                  value={draftHero.titleLine1}
-                  onChange={(e) => setDraftHero({ ...draftHero, titleLine1: e.target.value })}
-                  className={`w-full px-4 py-3 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider opacity-70">Gold Highlight Text</label>
-                <input
-                  type="text"
-                  required
-                  value={draftHero.titleHighlight}
-                  onChange={(e) => setDraftHero({ ...draftHero, titleHighlight: e.target.value })}
-                  className={`w-full px-4 py-3 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-mono uppercase tracking-wider opacity-70">Hero Description</label>
-              <textarea
-                rows={3}
-                required
-                value={draftHero.subtitle}
-                onChange={(e) => setDraftHero({ ...draftHero, subtitle: e.target.value })}
-                className={`w-full px-4 py-3 rounded-xl border text-sm outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider opacity-70">Primary Button Label</label>
-                <input
-                  type="text"
-                  required
-                  value={draftHero.primaryCtaLabel}
-                  onChange={(e) => setDraftHero({ ...draftHero, primaryCtaLabel: e.target.value })}
-                  className={`w-full px-4 py-3 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-mono uppercase tracking-wider opacity-70">Primary Button Sub-label</label>
-                <input
-                  type="text"
-                  value={draftHero.primaryCtaSubLabel}
-                  onChange={(e) => setDraftHero({ ...draftHero, primaryCtaSubLabel: e.target.value })}
-                  className={`w-full px-4 py-3 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Carousel Slides Editor */}
-          <div className="liquid-glass rounded-3xl p-5 sm:p-8 space-y-5">
-            <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-4">
-              <div>
-                <h2 className="font-headline text-xl font-bold">Hero Carousel Pictures ({draftHero.slides.length})</h2>
-                <p className="text-xs opacity-65">Paste image URLs or upload photos directly.</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleAddSlide}
-                className="px-4 py-2 rounded-full bg-[#d4af37] text-[#121216] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Slide</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {draftHero.slides.map((slide, idx) => (
-                <div
-                  key={slide.id}
-                  className={`p-4 rounded-2xl border space-y-3 ${
-                    isLight ? 'border-black/10 bg-black/[0.02]' : 'border-white/10 bg-white/[0.03]'
-                  }`}
-                >
-                  <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-black/25">
-                    <img src={slide.image} alt={slide.caption} className="w-full h-full object-cover" />
-                    <div className="absolute top-2 right-2 flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSlide(idx, -1)}
-                        disabled={idx === 0}
-                        className="p-1.5 rounded-full bg-black/70 text-white disabled:opacity-30 cursor-pointer"
-                        title="Move Up"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSlide(idx, 1)}
-                        disabled={idx === draftHero.slides.length - 1}
-                        className="p-1.5 rounded-full bg-black/70 text-white disabled:opacity-30 cursor-pointer"
-                        title="Move Down"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSlide(idx)}
-                        className="p-1.5 rounded-full bg-rose-600/85 text-white cursor-pointer"
-                        title="Remove Slide"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        required
-                        placeholder="Image URL (https://...)"
-                        value={slide.image}
-                        onChange={(e) => handleSlideChange(idx, 'image', e.target.value)}
-                        className={`flex-1 px-3 py-2 rounded-xl border text-xs outline-none ${
-                          isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                        }`}
-                      />
-                      <label className="px-3 py-2 rounded-xl border border-[#d4af37]/40 bg-[#d4af37]/10 text-[#d4af37] text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>{uploadingSlideId === slide.id ? '...' : 'Upload'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (!f) return;
-                            setUploadingSlideId(slide.id);
-                            const url = await handleImageUpload(f, 'hero-slides');
-                            if (url) handleSlideChange(idx, 'image', url);
-                            setUploadingSlideId(null);
-                          }}
-                        />
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        placeholder="Slide Label"
-                        value={slide.label}
-                        onChange={(e) => handleSlideChange(idx, 'label', e.target.value)}
-                        className={`px-3 py-2 rounded-xl border text-xs outline-none ${
-                          isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                        }`}
-                      />
-                      <input
-                        type="text"
-                        placeholder="Slide Caption"
-                        value={slide.caption}
-                        onChange={(e) => handleSlideChange(idx, 'caption', e.target.value)}
-                        className={`px-3 py-2 rounded-xl border text-xs outline-none ${
-                          isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                        }`}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={isSavingHero}
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer disabled:opacity-60"
-            >
-              <Save className="w-4 h-4" />
-              <span>{isSavingHero ? 'Saving...' : 'Save Hero & Carousel'}</span>
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* =====================================================================
-          TAB 2: PRODUCTS (PRICES IN NAIRA, PICTURES, DESCRIPTIONS)
-         ===================================================================== */}
-      {activeTab === 'products' && (
-        <div className="space-y-6">
-          {/* Controls Bar */}
-          <div className="liquid-glass rounded-3xl p-4 sm:p-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
-              <label
-                className={`flex items-center gap-2 h-11 px-4 rounded-full border flex-1 ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              >
-                <Search className="w-4 h-4 text-[#d4af37]" />
-                <input
-                  type="text"
-                  value={productSearch}
-                  onChange={(e) => setProductSearch(e.target.value)}
-                  placeholder="Search products to edit..."
-                  className="w-full bg-transparent text-xs sm:text-sm outline-none"
-                />
-              </label>
-
-              <select
-                value={productCatFilter}
-                onChange={(e) => setProductCatFilter(e.target.value as ProductCategory)}
-                className={`h-11 px-4 rounded-full border text-xs font-semibold outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-[#1a1a24] text-white'
-                }`}
-              >
-                {CATEGORIES_META.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={async () => {
-                  await resetProductsCatalog();
-                  addToast({ title: 'Catalog Reset', message: 'Restored default products.', type: 'info' });
-                }}
-                className="px-4 py-2.5 rounded-full border border-white/15 text-xs font-semibold opacity-75 hover:opacity-100 cursor-pointer"
-              >
-                Reset Defaults
-              </button>
-
-              <button
-                type="button"
-                onClick={openNewProduct}
-                className="px-5 py-2.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Product</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Product Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredAdminProducts.map((p) => (
-              <div
-                key={p.id}
-                className="liquid-glass rounded-2xl p-4 flex gap-3.5 items-center justify-between"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <img
-                    src={p.images[0]}
-                    alt={p.name}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0 bg-black/20"
-                  />
-                  <div className="min-w-0 space-y-0.5">
-                    <span className="text-[10px] font-mono uppercase text-[#d4af37]">{p.category}</span>
-                    <h3 className="font-headline text-sm font-bold truncate">{p.name}</h3>
-                    <div className="font-mono text-xs font-bold">{formatPrice(p.price)}</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openEditProduct(p)}
-                    className="p-2.5 rounded-full bg-[#d4af37]/15 text-[#d4af37] hover:bg-[#d4af37] hover:text-[#121216] transition-colors cursor-pointer"
-                    aria-label={`Edit ${p.name}`}
-                  >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProduct(p.id, p.name)}
-                    className="p-2.5 rounded-full bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white transition-colors cursor-pointer"
-                    aria-label={`Delete ${p.name}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          TAB 3: ADMIN ALLOWLIST MANAGEMENT
-         ===================================================================== */}
-      {activeTab === 'admins' && (
-        <div className="liquid-glass rounded-3xl p-5 sm:p-8 max-w-2xl space-y-6">
-          <div className="space-y-1">
-            <h2 className="font-headline text-xl font-bold">Authorized Admins</h2>
-            <p className="text-xs opacity-65">
-              Only email addresses listed here can access this dashboard and publish changes.
-            </p>
-          </div>
-
-          <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-2.5">
-            <input
-              type="email"
-              required
-              placeholder="Enter Google/Firebase email to grant admin access..."
-              value={newAdminInput}
-              onChange={(e) => setNewAdminInput(e.target.value)}
-              className={`flex-1 px-4 py-3 rounded-full border text-xs sm:text-sm outline-none ${
-                isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-              }`}
-            />
-            <button
-              type="submit"
-              disabled={isSavingAdmin}
-              className="px-6 py-3 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{isSavingAdmin ? 'Adding...' : 'Add Admin'}</span>
-            </button>
-          </form>
-
-          <div className="space-y-2.5">
-            {adminEmails.map((email) => {
-              const isRoot = email.toLowerCase() === ROOT_ADMIN_EMAIL;
-              return (
-                <div
-                  key={email}
-                  className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
-                    isLight ? 'border-black/10 bg-black/[0.02]' : 'border-white/10 bg-white/[0.03]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <ShieldCheck className="w-4 h-4 text-[#d4af37] shrink-0" />
-                    <span className="text-xs sm:text-sm font-medium truncate">{email}</span>
-                    {isRoot && (
-                      <span className="px-2 py-0.5 rounded-full bg-[#d4af37]/15 text-[#d4af37] text-[10px] font-mono font-bold shrink-0">
-                        Root Admin
-                      </span>
-                    )}
-                  </div>
-
-                  {!isRoot && (
-                    <button
-                      type="button"
-                      onClick={() => removeAdminEmail(email)}
-                      className="p-2 rounded-full text-rose-400 hover:bg-rose-500/15 cursor-pointer"
-                      aria-label={`Remove admin ${email}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          PRODUCT EDIT / ADD MODAL
-         ===================================================================== */}
-      {editingProduct && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/75 backdrop-blur-md">
-          <form
-            onSubmit={handleSaveProduct}
-            className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-5 sm:p-7 space-y-5 ${
-              isLight ? 'bg-[#faf9f6] border-black/10 text-[#17161a]' : 'bg-[#14141a] border-white/15 text-white'
-            }`}
-          >
-            <div className="flex items-center justify-between border-b border-black/10 dark:border-white/10 pb-3">
-              <h3 className="font-headline text-xl font-bold">
-                {isNewProduct ? 'Add New Product' : 'Edit Product'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditingProduct(null)}
-                className="p-2 rounded-full hover:bg-white/10 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-[11px] font-mono uppercase opacity-70">Product Name</label>
-                <input
-                  type="text"
-                  required
-                  value={editingProduct.name}
-                  onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-mono uppercase opacity-70">Category</label>
-                <select
-                  value={editingProduct.category}
-                  onChange={(e) =>
-                    setEditingProduct({ ...editingProduct, category: e.target.value as ProductCategory })
-                  }
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-[#1b1b24] text-white'
-                  }`}
-                >
-                  {CATEGORIES_META.filter((c) => c.id !== 'all').map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1">
-                <label className="text-[11px] font-mono uppercase opacity-70">Price in Naira (₦)</label>
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  value={ngnPriceInput}
-                  onChange={(e) => setNgnPriceInput(e.target.value)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-[11px] font-mono uppercase opacity-70">Old Price in ₦ (Optional)</label>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Leave blank if no discount"
-                  value={ngnOriginalPriceInput}
-                  onChange={(e) => setNgnOriginalPriceInput(e.target.value)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono outline-none ${
-                    isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                  }`}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase opacity-70">Short Summary (Tagline)</label>
-              <input
-                type="text"
-                required
-                value={editingProduct.tagline}
-                onChange={(e) => setEditingProduct({ ...editingProduct, tagline: e.target.value })}
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-mono uppercase opacity-70">Full Description</label>
-              <textarea
-                rows={3}
-                required
-                value={editingProduct.description}
-                onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
-                className={`w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none ${
-                  isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                }`}
-              />
-            </div>
-
-            {/* Product Pictures */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-mono uppercase opacity-70">Product Pictures</label>
-                <div className="flex items-center gap-2">
-                  <label className="px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#d4af37] text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
-                    <Upload className="w-3 h-3" />
-                    <span>{uploadingProductImg ? 'Uploading...' : 'Upload Photo'}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0];
-                        if (!f) return;
-                        setUploadingProductImg(true);
-                        const url = await handleImageUpload(f, 'products');
-                        if (url) {
-                          setEditingProduct({
-                            ...editingProduct,
-                            images: [url, ...editingProduct.images],
-                          });
-                        }
-                        setUploadingProductImg(false);
-                      }}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setEditingProduct({ ...editingProduct, images: [...editingProduct.images, ''] })
-                    }
-                    className="px-3 py-1 rounded-full border border-white/15 text-[11px] font-semibold cursor-pointer"
-                  >
-                    + Add URL
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {editingProduct.images.map((imgUrl, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <img
-                      src={imgUrl || 'https://via.placeholder.com/40'}
-                      alt=""
-                      className="w-10 h-10 rounded-lg object-cover bg-black/20 shrink-0"
-                    />
-                    <input
-                      type="text"
-                      placeholder="https://..."
-                      value={imgUrl}
-                      onChange={(e) => {
-                        const next = [...editingProduct.images];
-                        next[i] = e.target.value;
-                        setEditingProduct({ ...editingProduct, images: next });
-                      }}
-                      className={`flex-1 px-3 py-2 rounded-xl border text-xs outline-none ${
-                        isLight ? 'border-black/15 bg-white text-black' : 'border-white/15 bg-white/5 text-white'
-                      }`}
-                    />
-                    {editingProduct.images.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditingProduct({
-                            ...editingProduct,
-                            images: editingProduct.images.filter((_, idx) => idx !== i),
-                          })
-                        }
-                        className="p-2 text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-black/10 dark:border-white/10">
-              <button
-                type="button"
-                onClick={() => setEditingProduct(null)}
-                className="px-5 py-2.5 rounded-full border border-white/15 text-xs font-semibold cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSavingProducts}
-                className="px-6 py-2.5 rounded-full bg-[#d4af37] hover:bg-[#e5c158] text-[#121216] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-              >
-                <Check className="w-4 h-4" />
-                <span>{isSavingProducts ? 'Saving...' : 'Save Product'}</span>
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
     </div>
   );
 };

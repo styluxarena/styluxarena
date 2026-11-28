@@ -1,7 +1,7 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "firebase/firestore";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteDoc, collection, getDocs, query, where } from "firebase/firestore";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   getAuth,
@@ -60,6 +60,11 @@ export {
   getDoc,
   setDoc,
   onSnapshot,
+  deleteDoc,
+  collection,
+  getDocs,
+  query,
+  where,
   storageRef,
   uploadBytes,
   getDownloadURL,

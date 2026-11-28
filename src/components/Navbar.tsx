@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import { useShop } from '../context/ShopContext';
@@ -60,6 +60,29 @@ export const Navbar: React.FC = () => {
   );
   const [isMobileScrollHidden, setIsMobileScrollHidden] = useState(false);
   const { scrollY } = useScroll();
+
+  // 5-second hold on logo → navigate to admin (bypass auth)
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const holdIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startAdminHold = () => {
+    setHoldProgress(0);
+    holdIntervalRef.current = setInterval(() => {
+      setHoldProgress(p => Math.min(p + 2, 100));
+    }, 100);
+    holdTimerRef.current = setTimeout(() => {
+      clearInterval(holdIntervalRef.current!);
+      setHoldProgress(0);
+      navigateTo('admin');
+    }, 5000);
+  };
+
+  const cancelAdminHold = () => {
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
+    setHoldProgress(0);
+  };
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -165,8 +188,25 @@ export const Navbar: React.FC = () => {
           type="button"
           {...buttonTapPreset}
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-left cursor-pointer group whitespace-nowrap"
+          onMouseDown={startAdminHold}
+          onMouseUp={cancelAdminHold}
+          onMouseLeave={cancelAdminHold}
+          onTouchStart={startAdminHold}
+          onTouchEnd={cancelAdminHold}
+          className="flex items-center gap-2.5 sm:gap-3 shrink-0 text-left cursor-pointer group whitespace-nowrap relative select-none"
         >
+          {/* Hold progress ring */}
+          {holdProgress > 0 && (
+            <svg className="absolute -inset-1 w-11 h-11 -rotate-90 pointer-events-none" viewBox="0 0 44 44">
+              <circle cx="22" cy="22" r="20" fill="none" stroke="#d4af37" strokeWidth="2" strokeOpacity="0.25" />
+              <circle
+                cx="22" cy="22" r="20" fill="none" stroke="#d4af37" strokeWidth="2"
+                strokeDasharray={`${2 * Math.PI * 20}`}
+                strokeDashoffset={`${2 * Math.PI * 20 * (1 - holdProgress / 100)}`}
+                className="transition-all duration-100"
+              />
+            </svg>
+          )}
           <div
             className={`w-9 h-9 rounded-full border flex items-center justify-center p-1.5 group-hover:border-[#d4af37]/70 transition-colors ${
               useDarkHeaderInk

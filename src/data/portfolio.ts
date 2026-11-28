@@ -1,4 +1,4 @@
-export interface PortfolioItem {
+﻿export interface PortfolioItem {
   id: string;
   type: 'video' | 'image';
   src: string;
@@ -9,7 +9,7 @@ export interface PortfolioItem {
   featured?: boolean;
 }
 
-const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
+export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-1',
     type: 'video',
@@ -17,7 +17,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Signature Bone Straight Silk Melt',
     subtitle: 'Silk Press & Styling',
     description: 'Ultra-fluid 100% raw virgin bone-straight press featuring artisan HD melted parting and bespoke movement.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: true,
   },
   {
@@ -27,7 +27,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Bespoke Dimensional Balayage',
     subtitle: 'Color Treatment',
     description: 'Hand-painted dimensional contouring with soft seamless transition from natural root to luminous tone.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -37,7 +37,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Artisan HD Melt Lace Installation',
     subtitle: 'Haircut & Blowout',
     description: 'Undetectable hairline melting using micro-knot ventilation and tailored scalp tint matching.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -57,7 +57,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Golden Honey Bronde Nuance',
     subtitle: 'Custom Color',
     description: 'Multi-tonal warm bronze and honey highlights blended over rich cocoa base for intense depth.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -67,7 +67,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Thermal Glass Hair Architecture',
     subtitle: 'Restorative Therapy',
     description: 'Keratin-infused glass hair smoothing treatment yielding mirror-like reflective shine.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -77,7 +77,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Voluminous Layered Blowout',
     subtitle: 'Event Styling',
     description: 'Sculpted face-framing layers cut with European shears and finished with voluminous barrel waves.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -87,7 +87,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Platinum Ash Blonde Transformation',
     subtitle: 'Bleach & Tone',
     description: 'Pristine double-process blonde transformation maintaining fiber integrity and cool undertones.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -107,7 +107,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Midnight Obsidian Sleek Press',
     subtitle: 'Raw Virgin Wig Styling',
     description: 'High-density raw straight wig custom fitted, plucked, and heat-styled to razor sharpness.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -117,7 +117,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Sculpted Hollywood Waves',
     subtitle: 'Event Updo',
     description: 'High-drama editorial vintage waves sculpted with ceramic barrel tools for black-tie presence.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -127,7 +127,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Caramel Swirl Dimensional Melt',
     subtitle: 'Hand-Painted Balayage',
     description: 'Warm ribbons of golden caramel meticulously placed around the face for radiant warmth.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -147,7 +147,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Luminous Copper Extrait Transformation',
     subtitle: 'Single-Process Color',
     description: 'Rich autumnal copper color formulation delivering multi-dimensional vibration and high gloss.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -157,7 +157,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Raw Virgin 30" Silk Press',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -167,7 +167,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Micro-Weft Density Enhancement',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -177,7 +177,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Champagne Blonde Face Frame',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: true,
   },
   {
@@ -197,7 +197,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Velvet Cocoa Gloss Transformation',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -207,7 +207,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Artisan Custom Wig Melting',
     subtitle: 'Lace Frontal Install',
     description: 'Micro-bleached knots and custom scalp contouring for invisible HD lace wear.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -217,7 +217,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Warm Toffee Balayage Highlights',
     subtitle: 'Balayage Highlights',
     description: 'Sun-kissed toffee highlights creating movement through layered lengths.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -237,7 +237,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Crimped Haute Volume Styling',
     subtitle: 'Editorial Hair',
     description: 'Micro-textured crimped volume styled into dramatic elevated silhouette.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -247,7 +247,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Soft Glam Curled Wig Installation',
     subtitle: 'Custom Styling',
     description: 'Artisan virgin human hair wig pre-styled with bouncy curtain fringe.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: true,
   },
   {
@@ -257,7 +257,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Natural Curls Hydration & Shape',
     subtitle: 'Textured Styling',
     description: 'Deep botanical moisture hydro-therapy and curl definition sculpting.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -277,7 +277,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Sleek High Ponytail Installation',
     subtitle: 'Red Carpet Styling',
     description: 'Snag-free architectural high ponytail with silk-wrapped base and fluid length.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -287,7 +287,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Deep Wine Burgundy Transformation',
     subtitle: 'Gloss Formulation',
     description: 'Rich burgundy tone applied with bond-strengthening plex infusion for saturated luster.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -297,7 +297,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Artisan HD Glueless Frontal',
     subtitle: 'Custom Wig Install',
     description: 'Fully custom elasticated glueless band fitting for secure daily wear.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -317,7 +317,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Golden Caramel Silk Flow',
     subtitle: 'Virgin Human Hair',
     description: 'Artisan colored raw bundles styled in loose, bouncy commercial waves.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -327,7 +327,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Cool Ash Brunette Dimension',
     subtitle: 'Lowlight Contrast',
     description: 'Subtle smoky lowlights countering brass and creating editorial depth.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -337,7 +337,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Geometric Parted Cornrow Architecture',
     subtitle: 'Protective Styling',
     description: 'Precision-parted tribal cornrows sculpted close to the scalp with seamless finish.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -347,7 +347,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Espresso Melt HD Lace Frontal',
     subtitle: 'Hair Styling',
     description: 'Custom-blended espresso tone on 13x6 HD lace frontal with natural baby hairs.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -357,7 +357,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Raw Virgin 30" Silk Press Vol. 2',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -367,7 +367,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Micro-Weft Density Enhancement Vol. 2',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -377,7 +377,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Champagne Blonde Face Frame Vol. 2',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -397,7 +397,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Velvet Cocoa Gloss Transformation Vol. 2',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -407,7 +407,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Artisan Custom Wig Melting Vol. 2',
     subtitle: 'Lace Frontal Install',
     description: 'Micro-bleached knots and custom scalp contouring for invisible HD lace wear.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -417,7 +417,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Warm Toffee Balayage Highlights Vol. 2',
     subtitle: 'Balayage Highlights',
     description: 'Sun-kissed toffee highlights creating movement through layered lengths.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -437,7 +437,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Crimped Haute Volume Styling Vol. 2',
     subtitle: 'Editorial Hair',
     description: 'Micro-textured crimped volume styled into dramatic elevated silhouette.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -447,7 +447,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Soft Glam Curled Wig Installation Vol. 2',
     subtitle: 'Custom Styling',
     description: 'Artisan virgin human hair wig pre-styled with bouncy curtain fringe.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -457,7 +457,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Natural Curls Hydration & Shape Vol. 2',
     subtitle: 'Textured Styling',
     description: 'Deep botanical moisture hydro-therapy and curl definition sculpting.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -477,7 +477,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Sleek High Ponytail Installation Vol. 2',
     subtitle: 'Red Carpet Styling',
     description: 'Snag-free architectural high ponytail with silk-wrapped base and fluid length.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -487,7 +487,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Deep Wine Burgundy Transformation Vol. 2',
     subtitle: 'Gloss Formulation',
     description: 'Rich burgundy tone applied with bond-strengthening plex infusion for saturated luster.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -497,7 +497,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Artisan HD Glueless Frontal Vol. 2',
     subtitle: 'Custom Wig Install',
     description: 'Fully custom elasticated glueless band fitting for secure daily wear.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -517,7 +517,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Golden Caramel Silk Flow Vol. 2',
     subtitle: 'Virgin Human Hair',
     description: 'Artisan colored raw bundles styled in loose, bouncy commercial waves.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -527,7 +527,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Cool Ash Brunette Dimension Vol. 2',
     subtitle: 'Lowlight Contrast',
     description: 'Subtle smoky lowlights countering brass and creating editorial depth.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -537,7 +537,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Geometric Parted Cornrow Architecture Vol. 2',
     subtitle: 'Protective Styling',
     description: 'Precision-parted tribal cornrows sculpted close to the scalp with seamless finish.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -547,7 +547,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Espresso Melt HD Lace Frontal Vol. 2',
     subtitle: 'Hair Styling',
     description: 'Custom-blended espresso tone on 13x6 HD lace frontal with natural baby hairs.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -557,7 +557,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Raw Virgin 30" Silk Press Vol. 3',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -567,7 +567,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Micro-Weft Density Enhancement Vol. 3',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -577,7 +577,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Champagne Blonde Face Frame Vol. 3',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
   {
@@ -597,7 +597,7 @@ const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
     title: 'Velvet Cocoa Gloss Transformation Vol. 3',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',
-    practitioner: 'Hélène Rousseau',
+    practitioner: 'HÃ©lÃ¨ne Rousseau',
     featured: false,
   },
 ];
