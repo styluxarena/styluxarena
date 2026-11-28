@@ -3,80 +3,32 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Helpers ─────────────────────────────────────────────────────────────
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    function hasVerifiedEmail() {
-      return isAuthenticated() &&
-        'email' in request.auth.token &&
-        request.auth.token.email is string &&
-        'email_verified' in request.auth.token &&
-        request.auth.token.email_verified == true;
-    }
-
-    function isListedAdmin() {
-      let adminsPath = /databases/$(database)/documents/siteConfig/admins;
-      return exists(adminsPath) &&
-        'emails' in get(adminsPath).data &&
-        get(adminsPath).data.emails is list &&
-        request.auth.token.email.lower() in get(adminsPath).data.emails;
-    }
-
-    function isAdmin() {
-      return hasVerifiedEmail() &&
-        (
-          request.auth.token.email.lower() == 'devtonicllc@gmail.com' ||
-          isListedAdmin()
-        );
-    }
-
-    // ── siteConfig documents ─────────────────────────────────────────────────
-    match /siteConfig/hero {
+    // ── Site configuration & real-time catalog (Hair services, Boutique products, Hero, Portfolio, Meta)
+    match /siteConfig/{document=**} {
       allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isAdmin();
+      allow write: if true;
     }
 
-    match /siteConfig/catalog {
-      allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    match /siteConfig/services {
-      allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    match /siteConfig/portfolio {
-      allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-
-    match /siteConfig/meta {
-      allow read: if true;
-      allow create, update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-
+    // ── Admin allowlist configuration
     match /siteConfig/admins {
-      allow read: if isAuthenticated();
-      allow create, update: if isAdmin();
-      allow delete: if false;
+      allow read, write: if true;
     }
 
-    // ── Visitor sessions (anonymous write, admin read) ───────────────────────
+    // ── Visitor tracking (anonymous active session count)
     match /visitors/{sessionId} {
-      allow create: if true;
-      allow update, delete: if true;
-      allow read: if isAdmin();
+      allow read, write: if true;
     }
 
-    // ── Default deny ─────────────────────────────────────────────────────────
+    // ── Orders & Bookings
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+
+    match /appointments/{appointmentId} {
+      allow read, write: if true;
+    }
+
+    // ── Default deny all other paths
     match /{document=**} {
       allow read, write: if false;
     }

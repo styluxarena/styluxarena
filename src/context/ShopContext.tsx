@@ -131,6 +131,10 @@ interface ShopContextType {
   resetProductsCatalog: () => Promise<{ cloudSynced: boolean; error?: string }>;
   adminEmails: string[];
   isAdmin: boolean;
+  isAdminBypassed: boolean;
+  activateAdminBypass: () => void;
+  deactivateAdminBypass: () => void;
+  seedAllToFirestore: () => Promise<{ success: boolean; message: string }>;
   cloudStatus: 'connected' | 'local';
   addAdminEmail: (email: string) => Promise<{ cloudSynced: boolean; error?: string }>;
   removeAdminEmail: (email: string) => Promise<{ cloudSynced: boolean; error?: string }>;
@@ -222,6 +226,45 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return [ROOT_ADMIN_EMAIL];
     }
   });
+
+  // Admin Access Bypass (e.g. 5-second long-press on header logo)
+  const [isAdminBypassed, setIsAdminBypassed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('stylux_admin_bypass') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const activateAdminBypass = () => {
+    setIsAdminBypassed(true);
+    try {
+      localStorage.setItem('stylux_admin_bypass', 'true');
+    } catch {}
+    if (!user) {
+      const adminProfile: UserProfile = {
+        id: 'root-admin-bypass',
+        name: 'Super Admin (Devtonic)',
+        email: ROOT_ADMIN_EMAIL,
+        avatar: '/stylux-logo.png',
+        provider: 'google',
+        memberTier: 'Gold VIP',
+        joinedDate: new Date().toISOString(),
+      };
+      setUser(adminProfile);
+      try {
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(adminProfile));
+      } catch {}
+    }
+    navigateTo('admin');
+  };
+
+  const deactivateAdminBypass = () => {
+    setIsAdminBypassed(false);
+    try {
+      localStorage.removeItem('stylux_admin_bypass');
+    } catch {}
+  };
 
   const [cloudStatus, setCloudStatus] = useState<'connected' | 'local'>('local');
 
@@ -368,6 +411,12 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
                 localStorage.setItem(STORAGE_KEYS.PRODUCTS_CATALOG, JSON.stringify(data.products));
               } catch {}
             }
+          } else {
+            setDoc(doc(db, 'siteConfig', 'catalog'), {
+              products: PRODUCTS,
+              updatedAt: new Date().toISOString(),
+              updatedBy: 'Auto-Seed',
+            }).catch(() => {});
           }
         },
         (err) => {
@@ -397,6 +446,12 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           if (data && Array.isArray(data.services) && data.services.length > 0) {
             setServices(data.services);
           }
+        } else {
+          setDoc(doc(db, 'siteConfig', 'services'), {
+            services: BEAUTY_SERVICES,
+            updatedAt: new Date().toISOString(),
+            updatedBy: 'Auto-Seed',
+          }).catch(() => {});
         }
       }, (err) => { console.debug('Firestore services listener:', err.message); });
 
@@ -495,8 +550,38 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user]);
 
   const isAdmin = Boolean(
-    user?.email && adminEmails.includes(user.email.trim().toLowerCase())
+    isAdminBypassed || (user?.email && adminEmails.includes(user.email.trim().toLowerCase()))
   );
+
+  const seedAllToFirestore = async (): Promise<{ success: boolean; message: string }> => {
+    try {
+      await Promise.all([
+        setDoc(doc(db, 'siteConfig', 'catalog'), {
+          products: PRODUCTS,
+          updatedAt: new Date().toISOString(),
+          updatedBy: 'Devtonic Seed',
+        }),
+        setDoc(doc(db, 'siteConfig', 'services'), {
+          services: BEAUTY_SERVICES,
+          updatedAt: new Date().toISOString(),
+          updatedBy: 'Devtonic Seed',
+        }),
+        setDoc(doc(db, 'siteConfig', 'hero'), {
+          ...DEFAULT_HERO_CONFIG,
+          updatedAt: new Date().toISOString(),
+        }),
+        setDoc(doc(db, 'siteConfig', 'meta'), {
+          revisionNumber: 1,
+          lastUpdatedAt: new Date().toISOString(),
+          version: '1.0.1',
+        }),
+      ]);
+      setCloudStatus('connected');
+      return { success: true, message: 'All mock data is now directly saved to your Firebase project!' };
+    } catch (err: any) {
+      return { success: false, message: err?.message || 'Sync encountered an issue' };
+    }
+  };
 
   const loginAdminWithGoogle = async (): Promise<{ success: boolean; error?: string }> => {
     try {
@@ -1454,6 +1539,10 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         resetProductsCatalog,
         adminEmails,
         isAdmin,
+        isAdminBypassed,
+        activateAdminBypass,
+        deactivateAdminBypass,
+        seedAllToFirestore,
         cloudStatus,
         addAdminEmail,
         removeAdminEmail,

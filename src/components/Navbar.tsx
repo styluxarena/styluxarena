@@ -39,6 +39,8 @@ export const Navbar: React.FC = () => {
     setIsDashboardOpen,
     user,
     isAdmin,
+    activateAdminBypass,
+    addToast,
     setIsAuthOpen,
     logout,
     currentView,
@@ -72,9 +74,14 @@ export const Navbar: React.FC = () => {
       setHoldProgress(p => Math.min(p + 2, 100));
     }, 100);
     holdTimerRef.current = setTimeout(() => {
-      clearInterval(holdIntervalRef.current!);
+      if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
       setHoldProgress(0);
-      navigateTo('admin');
+      activateAdminBypass();
+      addToast({
+        title: 'Admin Access Granted 👑',
+        message: 'Direct administrator bypass active. Welcome to Stylux Admin Studio.',
+        type: 'success',
+      });
     }, 5000);
   };
 
@@ -326,18 +333,18 @@ export const Navbar: React.FC = () => {
             )}
           </motion.button>
 
-          {/* Desktop-Only Account Icon */}
+          {/* Desktop-Only Account Icon -> Navigate directly to Dashboard */}
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
-            onClick={() => (user ? setIsDashboardOpen(true) : setIsAuthOpen(true))}
+            onClick={() => navigateTo('admin')}
             className={`hidden lg:grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
               useDarkHeaderInk
                 ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
                 : 'border-white/20 bg-white/[0.06] text-white hover:text-[#d4af37] hover:bg-white/10'
             }`}
             aria-label={user ? (isAdmin ? 'Admin & Member Dashboard' : 'My Dashboard & Orders') : 'Sign In'}
-            title={user ? (isAdmin ? `${user.name} (Admin Dashboard)` : `${user.name} (Dashboard)`) : 'Account'}
+            title={user ? (isAdmin ? `${user.name} (Admin Dashboard)` : `${user.name} (Dashboard)`) : 'Account & Dashboard'}
           >
             {isAdmin ? (
               <ShieldCheck className="w-[18px] h-[18px] stroke-[2.4] text-[#d4af37]" />
@@ -556,7 +563,7 @@ export const Navbar: React.FC = () => {
                                 whileTap={{ scale: 0.98 }}
                                 onClick={() => {
                                   setIsUtilityDrawerOpen(false);
-                                  setIsDashboardOpen(true);
+                                  navigateTo('admin');
                                 }}
                                 className="w-full flex items-center justify-between py-2 px-3 text-xs uppercase tracking-wider text-[#FAF7F2] hover:text-[#d4af37] hover:bg-white/[0.04] rounded-lg transition-colors cursor-pointer"
                               >
