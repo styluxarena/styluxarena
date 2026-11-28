@@ -35,7 +35,10 @@ export const Navbar: React.FC = () => {
     setIsCartOpen,
     setIsWishlistOpen,
     setIsOrdersOpen,
+    isDashboardOpen,
+    setIsDashboardOpen,
     user,
+    isAdmin,
     setIsAuthOpen,
     logout,
     currentView,
@@ -287,16 +290,20 @@ export const Navbar: React.FC = () => {
           <motion.button
             type="button"
             whileTap={{ scale: 0.92 }}
-            onClick={() => (user ? setIsOrdersOpen(true) : setIsAuthOpen(true))}
+            onClick={() => (user ? setIsDashboardOpen(true) : setIsAuthOpen(true))}
             className={`hidden lg:grid h-9 w-9 place-items-center rounded-full border transition-colors cursor-pointer ${
               useDarkHeaderInk
                 ? 'border-black/15 bg-black/[0.05] text-[#17161a] hover:border-[#997b25]'
                 : 'border-white/20 bg-white/[0.06] text-white hover:text-[#d4af37] hover:bg-white/10'
             }`}
-            aria-label={user ? 'My Orders & Account' : 'Sign In'}
-            title={user ? user.name : 'Account'}
+            aria-label={user ? (isAdmin ? 'Admin & Member Dashboard' : 'My Dashboard & Orders') : 'Sign In'}
+            title={user ? (isAdmin ? `${user.name} (Admin Dashboard)` : `${user.name} (Dashboard)`) : 'Account'}
           >
-            <User className="w-[18px] h-[18px] stroke-[2.4]" />
+            {isAdmin ? (
+              <ShieldCheck className="w-[18px] h-[18px] stroke-[2.4] text-[#d4af37]" />
+            ) : (
+              <User className="w-[18px] h-[18px] stroke-[2.4]" />
+            )}
           </motion.button>
 
           {/* Shopping Bag Pill */}
@@ -504,6 +511,26 @@ export const Navbar: React.FC = () => {
                             </div>
 
                             <div className="flex flex-col space-y-2">
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.98 }}
+                                onClick={() => {
+                                  setIsUtilityDrawerOpen(false);
+                                  setIsDashboardOpen(true);
+                                }}
+                                className="w-full flex items-center justify-between py-2 px-3 text-xs uppercase tracking-wider text-[#FAF7F2] hover:text-[#d4af37] hover:bg-white/[0.04] rounded-lg transition-colors cursor-pointer"
+                              >
+                                <span className="flex items-center gap-2">
+                                  {isAdmin ? (
+                                    <ShieldCheck className="w-3.5 h-3.5 text-[#d4af37]" />
+                                  ) : (
+                                    <User className="w-3.5 h-3.5 text-[#d4af37]" />
+                                  )}
+                                  {isAdmin ? 'Admin & Member Dashboard' : 'My Dashboard'}
+                                </span>
+                                <ChevronRight className="w-3.5 h-3.5 text-[#8a8474]" />
+                              </motion.button>
+
                               <motion.button
                                 type="button"
                                 whileTap={{ scale: 0.98 }}

@@ -81,6 +81,8 @@ interface ShopContextType {
   // UI Modals & Drawers
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
+  isDashboardOpen: boolean;
+  setIsDashboardOpen: (open: boolean) => void;
   isCartOpen: boolean;
   setIsCartOpen: (open: boolean) => void;
   isWishlistOpen: boolean;
@@ -695,6 +697,7 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Modals state
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isDashboardOpen, setIsDashboardOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -1251,6 +1254,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         resetFilters,
         isSearchOpen,
         setIsSearchOpen,
+        isDashboardOpen,
+        setIsDashboardOpen,
         isCartOpen,
         setIsCartOpen,
         isWishlistOpen,

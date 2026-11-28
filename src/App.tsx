@@ -11,6 +11,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { OrdersModal } from './components/OrdersModal';
+import { UserDashboardModal } from './components/UserDashboardModal';
 import { AuthModal } from './components/AuthModal';
 import { BookingModal } from './components/BookingModal';
 import { GiftCardsModal } from './components/GiftCardsModal';
@@ -107,6 +108,7 @@ const AppShell: React.FC = () => {
     isCheckoutOpen,
     isWishlistOpen,
     isSearchOpen,
+    isDashboardOpen,
     isAuthOpen,
     isOrdersOpen,
     isBookingOpen,
@@ -121,6 +123,7 @@ const AppShell: React.FC = () => {
       isCheckoutOpen ||
       isWishlistOpen ||
       isSearchOpen ||
+      isDashboardOpen ||
       isAuthOpen ||
       isOrdersOpen ||
       isBookingOpen ||
@@ -202,6 +205,7 @@ const AppShell: React.FC = () => {
       <WishlistDrawer />
       <CheckoutModal />
       <OrdersModal />
+      <UserDashboardModal />
       <AuthModal />
       <BookingModal />
       <GiftCardsModal />
