@@ -2,7 +2,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteDoc, collection, getDocs, query, where } from "firebase/firestore";
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -30,9 +29,8 @@ export const firebaseConfig = {
 // Initialize Firebase
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Initialize Firestore, Storage & Auth
+// Initialize Firestore & Auth
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -65,9 +63,6 @@ export {
   getDocs,
   query,
   where,
-  storageRef,
-  uploadBytes,
-  getDownloadURL,
 };
 export type { FirebaseUser };
 

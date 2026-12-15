@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { Product, ProductCategory, BeautyService } from '../types';
-import { storage, storageRef, uploadBytes, getDownloadURL } from '../lib/firebase';
+import { auth } from '../lib/firebase';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 type AdminSection =
@@ -37,21 +37,47 @@ const statusBadge = (inStock: boolean) => (
 
 const formatNGN = (usd: number) => `₦${Math.round(usd * 1550).toLocaleString()}`;
 
-// ─── Bulletproof Image Upload Hook ──────────────────────────────────────────
+// ─── Bulletproof Image Upload Hook (Cloudflare R2 via Worker) ───────────────
 function useImageUpload() {
   const [uploading, setUploading] = useState(false);
 
   const upload = async (file: File, path: string): Promise<string> => {
     setUploading(true);
     try {
-      // 1. Try Firebase Storage directly
-      const ref = storageRef(storage, path);
-      await uploadBytes(ref, file);
-      const url = await getDownloadURL(ref);
-      return url;
+      const uploadUrl =
+        import.meta.env.VITE_MEDIA_UPLOAD_URL ||
+        'https://styluxarena-media-worker.styluxarena-media-worker.workers.dev/upload';
+
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        throw new Error('Admin must be signed in to upload media');
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('path', path);
+
+      const response = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        throw new Error(`R2 upload failed (${response.status}): ${errorBody}`);
+      }
+
+      const data = (await response.json()) as { url?: string };
+      if (!data.url) {
+        throw new Error('R2 upload response missing url');
+      }
+      return data.url;
     } catch (err) {
-      console.warn('Firebase Storage upload fallback triggered, reading file locally:', err);
-      // 2. Safe local fallback (FileReader Base64) so it NEVER fails
+      console.warn('Cloudflare R2 upload fallback triggered, reading file locally:', err);
+      // Safe local fallback (FileReader Base64) so it NEVER fails
       return new Promise<string>((resolve) => {
         const reader = new FileReader();
         reader.onload = () => resolve((reader.result as string) || '');
