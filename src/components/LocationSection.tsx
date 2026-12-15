@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, Phone, Calendar } from 'lucide-react';
+import { mediaUrl } from '../lib/media';
 
 const WHATSAPP_NUMBER = '2347030343722';
 
@@ -13,7 +14,7 @@ export const LocationSection: React.FC = () => {
       <div className="theme-dark relative rounded-3xl overflow-hidden border border-white/15 shadow-2xl min-h-[480px] sm:min-h-[540px] lg:min-h-[580px] flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#0c0c10]">
         {/* Full-Bleed Storefront Photo Background */}
         <img
-          src="/stylux-storefront.jpg"
+          src={mediaUrl('branding/stylux-storefront.jpg')}
           alt="Stylux Arena Salon & Boutique Exterior"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />

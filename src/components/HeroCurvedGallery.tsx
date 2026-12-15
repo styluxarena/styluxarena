@@ -1,56 +1,57 @@
 import React, { useEffect, useRef } from 'react';
+import { mediaUrl } from '../lib/media';
 
 const HERO_STACK_IMAGES: { src: string; alt: string }[] = [
   {
-    src: '/portfolio/hero%20stack/0243f738-4c44-45d2-be18-741a781bd549.webp',
+    src: mediaUrl('portfolio/hero-stack/0243f738-4c44-45d2-be18-741a781bd549.webp'),
     alt: 'Stylux Arena signature bohemian knotless braids',
   },
   {
-    src: '/portfolio/hero%20stack/20f06943-cf9c-4aba-bd16-2934c8e21d00.webp',
+    src: mediaUrl('portfolio/hero-stack/20f06943-cf9c-4aba-bd16-2934c8e21d00.webp'),
     alt: 'Stylux Arena bone-straight silk press and HD lace melt',
   },
   {
-    src: '/portfolio/hero%20stack/2ca888a4-29be-42ca-a650-d70ec5fbd04f.webp',
+    src: mediaUrl('portfolio/hero-stack/2ca888a4-29be-42ca-a650-d70ec5fbd04f.webp'),
     alt: 'Stylux Arena sculpted stitch feed-in braids',
   },
   {
-    src: '/portfolio/hero%20stack/686f5aa4-fe7c-431e-811d-857b872a579b.webp',
+    src: mediaUrl('portfolio/hero-stack/686f5aa4-fe7c-431e-811d-857b872a579b.webp'),
     alt: 'Stylux Arena side-swept goddess braids with gold cuffs',
   },
   {
-    src: '/portfolio/hero%20stack/886d0172-c3bb-406b-87d3-20bb7c44f3a2.webp',
+    src: mediaUrl('portfolio/hero-stack/886d0172-c3bb-406b-87d3-20bb7c44f3a2.webp'),
     alt: 'Stylux Arena voluminous body wave wig installation',
   },
   {
-    src: '/portfolio/hero%20stack/3f4aebe7-833d-4f89-8865-cd9843e27ffc.webp',
+    src: mediaUrl('portfolio/hero-stack/3f4aebe7-833d-4f89-8865-cd9843e27ffc.webp'),
     alt: 'Stylux Arena intricate spiral tribal cornrow artistry',
   },
   {
-    src: '/portfolio/hero%20stack/8f35a2cd-4d8d-41f9-92c8-4bbc1695b865.webp',
+    src: mediaUrl('portfolio/hero-stack/8f35a2cd-4d8d-41f9-92c8-4bbc1695b865.webp'),
     alt: 'Stylux Arena precision hair styling showcase',
   },
   {
-    src: '/portfolio/hero%20stack/9b5fb15a-62d1-486d-a69b-9121f8f0f771.webp',
+    src: mediaUrl('portfolio/hero-stack/9b5fb15a-62d1-486d-a69b-9121f8f0f771.webp'),
     alt: 'Stylux Arena luxury salon transformation',
   },
   {
-    src: '/portfolio/hero%20stack/9c2c8a93-ad9b-4c33-be54-0a4922a8180f.webp',
+    src: mediaUrl('portfolio/hero-stack/9c2c8a93-ad9b-4c33-be54-0a4922a8180f.webp'),
     alt: 'Stylux Arena bespoke braided crown styling',
   },
   {
-    src: '/portfolio/hero%20stack/9d11fe36-0cfa-435e-aa63-bf2284736f1a.webp',
+    src: mediaUrl('portfolio/hero-stack/9d11fe36-0cfa-435e-aa63-bf2284736f1a.webp'),
     alt: 'Stylux Arena custom hairline and silk finish',
   },
   {
-    src: '/portfolio/hero%20stack/b1d81e48-9a4e-4404-b0e2-0a822e4a91ee.webp',
+    src: mediaUrl('portfolio/hero-stack/b1d81e48-9a4e-4404-b0e2-0a822e4a91ee.webp'),
     alt: 'Stylux Arena signature salon lookbook portrait',
   },
   {
-    src: '/portfolio/hero%20stack/b2f0bca8-4d12-49b9-8995-02fe0c2056a3.webp',
+    src: mediaUrl('portfolio/hero-stack/b2f0bca8-4d12-49b9-8995-02fe0c2056a3.webp'),
     alt: 'Stylux Arena editorial hair care and styling',
   },
   {
-    src: '/portfolio/hero%20stack/fef487d9-de74-4653-ad22-db38b9e920a0.webp',
+    src: mediaUrl('portfolio/hero-stack/fef487d9-de74-4653-ad22-db38b9e920a0.webp'),
     alt: 'Stylux Arena virgin hair and refined finish',
   },
 ];

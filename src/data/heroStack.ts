@@ -1,10 +1,11 @@
 import { PortfolioItem } from './portfolio';
+import { mediaUrl } from '../lib/media';
 
 export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-1',
     type: 'image',
-    src: '/portfolio/hero%20stack/0243f738-4c44-45d2-be18-741a781bd549.webp',
+    src: mediaUrl('portfolio/hero-stack/0243f738-4c44-45d2-be18-741a781bd549.webp'),
     title: 'HD Melted Lace & Glass Silk Press',
     subtitle: 'Wig Install & Styling',
     description:
@@ -14,7 +15,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-2',
     type: 'image',
-    src: '/portfolio/hero%20stack/20f06943-cf9c-4aba-bd16-2934c8e21d00.webp',
+    src: mediaUrl('portfolio/hero-stack/20f06943-cf9c-4aba-bd16-2934c8e21d00.webp'),
     title: 'Raw Virgin Bone Straight Finish',
     subtitle: 'Signature Silk Melt',
     description:
@@ -24,7 +25,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-3',
     type: 'image',
-    src: '/portfolio/hero%20stack/2ca888a4-29be-42ca-a650-d70ec5fbd04f.webp',
+    src: mediaUrl('portfolio/hero-stack/2ca888a4-29be-42ca-a650-d70ec5fbd04f.webp'),
     title: 'Editorial Face-Framing Blowout',
     subtitle: 'Volume & Layers',
     description:
@@ -34,7 +35,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-4',
     type: 'image',
-    src: '/portfolio/hero%20stack/3f4aebe7-833d-4f89-8865-cd9843e27ffc.webp',
+    src: mediaUrl('portfolio/hero-stack/3f4aebe7-833d-4f89-8865-cd9843e27ffc.webp'),
     title: 'Luxe Salon & 18K Gold Pairing',
     subtitle: 'Complete Look Curation',
     description:
@@ -44,7 +45,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-5',
     type: 'image',
-    src: '/portfolio/hero%20stack/686f5aa4-fe7c-431e-811d-857b872a579b.webp',
+    src: mediaUrl('portfolio/hero-stack/686f5aa4-fe7c-431e-811d-857b872a579b.webp'),
     title: 'Undetectable Micro-Plucked Hairline',
     subtitle: 'Custom Wig Architecture',
     description:
@@ -54,7 +55,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-6',
     type: 'image',
-    src: '/portfolio/hero%20stack/886d0172-c3bb-406b-87d3-20bb7c44f3a2.webp',
+    src: mediaUrl('portfolio/hero-stack/886d0172-c3bb-406b-87d3-20bb7c44f3a2.webp'),
     title: 'Honey Bronde Dimensional Balayage',
     subtitle: 'Custom Color',
     description:
@@ -64,7 +65,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-7',
     type: 'image',
-    src: '/portfolio/hero%20stack/8f35a2cd-4d8d-41f9-92c8-4bbc1695b865.webp',
+    src: mediaUrl('portfolio/hero-stack/8f35a2cd-4d8d-41f9-92c8-4bbc1695b865.webp'),
     title: 'Sleek Middle-Part Atelier Melt',
     subtitle: 'Glueless Wig Install',
     description:
@@ -74,7 +75,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-8',
     type: 'image',
-    src: '/portfolio/hero%20stack/9b5fb15a-62d1-486d-a69b-9121f8f0f771.webp',
+    src: mediaUrl('portfolio/hero-stack/9b5fb15a-62d1-486d-a69b-9121f8f0f771.webp'),
     title: 'Bridal Satin Wave Silhouette',
     subtitle: 'Occasion Styling',
     description:
@@ -84,7 +85,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-9',
     type: 'image',
-    src: '/portfolio/hero%20stack/9c2c8a93-ad9b-4c33-be54-0a4922a8180f.webp',
+    src: mediaUrl('portfolio/hero-stack/9c2c8a93-ad9b-4c33-be54-0a4922a8180f.webp'),
     title: 'Espresso Gloss & Scalp Renewal',
     subtitle: 'Hair Care & Gloss',
     description:
@@ -94,7 +95,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-10',
     type: 'image',
-    src: '/portfolio/hero%20stack/9d11fe36-0cfa-435e-aa63-bf2284736f1a.webp',
+    src: mediaUrl('portfolio/hero-stack/9d11fe36-0cfa-435e-aa63-bf2284736f1a.webp'),
     title: 'Precision Taper & Beard Sculpt',
     subtitle: 'Grooming & Barbering',
     description:
@@ -104,7 +105,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-11',
     type: 'image',
-    src: '/portfolio/hero%20stack/b1d81e48-9a4e-4404-b0e2-0a822e4a91ee.webp',
+    src: mediaUrl('portfolio/hero-stack/b1d81e48-9a4e-4404-b0e2-0a822e4a91ee.webp'),
     title: 'Boutique Evening Ensemble & Hair',
     subtitle: 'Salon + Boutique Look',
     description:
@@ -114,7 +115,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-12',
     type: 'image',
-    src: '/portfolio/hero%20stack/b2f0bca8-4d12-49b9-8995-02fe0c2056a3.webp',
+    src: mediaUrl('portfolio/hero-stack/b2f0bca8-4d12-49b9-8995-02fe0c2056a3.webp'),
     title: 'Painless Goddess Knotless Braids',
     subtitle: 'Protective Braiding',
     description:
@@ -124,7 +125,7 @@ export const HERO_STACK_ITEMS: PortfolioItem[] = [
   {
     id: 'hero-stack-13',
     type: 'image',
-    src: '/portfolio/hero%20stack/fef487d9-de74-4653-ad22-db38b9e920a0.webp',
+    src: mediaUrl('portfolio/hero-stack/fef487d9-de74-4653-ad22-db38b9e920a0.webp'),
     title: 'Signature Caramel Swirl Waves',
     subtitle: 'Color & Blowout',
     description:

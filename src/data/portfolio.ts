@@ -1,3 +1,4 @@
+import { mediaUrl } from '../lib/media';
 ﻿export interface PortfolioItem {
   id: string;
   type: 'video' | 'image';
@@ -13,7 +14,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-1',
     type: 'video',
-    src: '/portfolio/video-1.mp4',
+    src: mediaUrl('portfolio/video-1.mp4'),
     title: 'Signature Bone Straight Silk Melt',
     subtitle: 'Silk Press & Styling',
     description: 'Ultra-fluid 100% raw virgin bone-straight press featuring artisan HD melted parting and bespoke movement.',
@@ -23,7 +24,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-2',
     type: 'video',
-    src: '/portfolio/video-2.mp4',
+    src: mediaUrl('portfolio/video-2.mp4'),
     title: 'Bespoke Dimensional Balayage',
     subtitle: 'Color Treatment',
     description: 'Hand-painted dimensional contouring with soft seamless transition from natural root to luminous tone.',
@@ -33,7 +34,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-3',
     type: 'video',
-    src: '/portfolio/video-3.mp4',
+    src: mediaUrl('portfolio/video-3.mp4'),
     title: 'Artisan HD Melt Lace Installation',
     subtitle: 'Haircut & Blowout',
     description: 'Undetectable hairline melting using micro-knot ventilation and tailored scalp tint matching.',
@@ -43,7 +44,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-4',
     type: 'video',
-    src: '/portfolio/video-4.mp4',
+    src: mediaUrl('portfolio/video-4.mp4'),
     title: 'European Razor Fade & Beard Detailing',
     subtitle: 'Barber Haircut',
     description: 'Sharp razor-sculpted contours, hot-towel steam therapy, and tailored scissor architecture.',
@@ -53,7 +54,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-5',
     type: 'video',
-    src: '/portfolio/video-5.mp4',
+    src: mediaUrl('portfolio/video-5.mp4'),
     title: 'Golden Honey Bronde Nuance',
     subtitle: 'Custom Color',
     description: 'Multi-tonal warm bronze and honey highlights blended over rich cocoa base for intense depth.',
@@ -63,7 +64,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-6',
     type: 'video',
-    src: '/portfolio/video-6.mp4',
+    src: mediaUrl('portfolio/video-6.mp4'),
     title: 'Thermal Glass Hair Architecture',
     subtitle: 'Restorative Therapy',
     description: 'Keratin-infused glass hair smoothing treatment yielding mirror-like reflective shine.',
@@ -73,7 +74,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-7',
     type: 'video',
-    src: '/portfolio/video-7.mp4',
+    src: mediaUrl('portfolio/video-7.mp4'),
     title: 'Voluminous Layered Blowout',
     subtitle: 'Event Styling',
     description: 'Sculpted face-framing layers cut with European shears and finished with voluminous barrel waves.',
@@ -83,7 +84,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-8',
     type: 'video',
-    src: '/portfolio/video-8.mp4',
+    src: mediaUrl('portfolio/video-8.mp4'),
     title: 'Platinum Ash Blonde Transformation',
     subtitle: 'Bleach & Tone',
     description: 'Pristine double-process blonde transformation maintaining fiber integrity and cool undertones.',
@@ -93,7 +94,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-9',
     type: 'video',
-    src: '/portfolio/video-9.mp4',
+    src: mediaUrl('portfolio/video-9.mp4'),
     title: 'Artisan Textured Crop & Fade',
     subtitle: 'Fade & Beard Lineup',
     description: 'Modern European textured top paired with razor-sharp temple taper and crisp hairline contouring.',
@@ -103,7 +104,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-10',
     type: 'video',
-    src: '/portfolio/video-10.mp4',
+    src: mediaUrl('portfolio/video-10.mp4'),
     title: 'Midnight Obsidian Sleek Press',
     subtitle: 'Raw Virgin Wig Styling',
     description: 'High-density raw straight wig custom fitted, plucked, and heat-styled to razor sharpness.',
@@ -113,7 +114,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-11',
     type: 'video',
-    src: '/portfolio/video-11.mp4',
+    src: mediaUrl('portfolio/video-11.mp4'),
     title: 'Sculpted Hollywood Waves',
     subtitle: 'Event Updo',
     description: 'High-drama editorial vintage waves sculpted with ceramic barrel tools for black-tie presence.',
@@ -123,7 +124,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-12',
     type: 'video',
-    src: '/portfolio/video-12.mp4',
+    src: mediaUrl('portfolio/video-12.mp4'),
     title: 'Caramel Swirl Dimensional Melt',
     subtitle: 'Hand-Painted Balayage',
     description: 'Warm ribbons of golden caramel meticulously placed around the face for radiant warmth.',
@@ -133,7 +134,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-13',
     type: 'video',
-    src: '/portfolio/video-13.mp4',
+    src: mediaUrl('portfolio/video-13.mp4'),
     title: 'Executive Grooming & Taper Sculpting',
     subtitle: 'Taper Fade & Beard',
     description: 'Low skin fade blended seamlessly into natural curls with crisp straight-razor detailing.',
@@ -143,7 +144,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-vid-14',
     type: 'video',
-    src: '/portfolio/video-14.mp4',
+    src: mediaUrl('portfolio/video-14.mp4'),
     title: 'Luminous Copper Extrait Transformation',
     subtitle: 'Single-Process Color',
     description: 'Rich autumnal copper color formulation delivering multi-dimensional vibration and high gloss.',
@@ -153,7 +154,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-1',
     type: 'image',
-    src: '/portfolio/image-2.jpg',
+    src: mediaUrl('portfolio/image-2.jpg'),
     title: 'Raw Virgin 30" Silk Press',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
@@ -163,7 +164,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-2',
     type: 'image',
-    src: '/portfolio/image-3.jpg',
+    src: mediaUrl('portfolio/image-3.jpg'),
     title: 'Micro-Weft Density Enhancement',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
@@ -173,7 +174,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-3',
     type: 'image',
-    src: '/portfolio/image-4.jpg',
+    src: mediaUrl('portfolio/image-4.jpg'),
     title: 'Champagne Blonde Face Frame',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
@@ -183,7 +184,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-4',
     type: 'image',
-    src: '/portfolio/image-5.jpg',
+    src: mediaUrl('portfolio/image-5.jpg'),
     title: 'Precision Taper & Scissor Blend',
     subtitle: 'Barber Cut & Beard Trim',
     description: 'Hand-crafted European scissor work with tailored taper and razor neck lineup.',
@@ -193,7 +194,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-5',
     type: 'image',
-    src: '/portfolio/image-6.jpg',
+    src: mediaUrl('portfolio/image-6.jpg'),
     title: 'Velvet Cocoa Gloss Transformation',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',
@@ -203,7 +204,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-6',
     type: 'image',
-    src: '/portfolio/image-7.jpg',
+    src: mediaUrl('portfolio/image-7.jpg'),
     title: 'Artisan Custom Wig Melting',
     subtitle: 'Lace Frontal Install',
     description: 'Micro-bleached knots and custom scalp contouring for invisible HD lace wear.',
@@ -213,7 +214,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-7',
     type: 'image',
-    src: '/portfolio/image-8.jpg',
+    src: mediaUrl('portfolio/image-8.jpg'),
     title: 'Warm Toffee Balayage Highlights',
     subtitle: 'Balayage Highlights',
     description: 'Sun-kissed toffee highlights creating movement through layered lengths.',
@@ -223,7 +224,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-8',
     type: 'image',
-    src: '/portfolio/image-9.jpg',
+    src: mediaUrl('portfolio/image-9.jpg'),
     title: 'Signature Classic Barber Fade',
     subtitle: 'Barber Fade & Lineup',
     description: 'Clean mid-fade with texturized crown and natural hairline enhancement.',
@@ -233,7 +234,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-9',
     type: 'image',
-    src: '/portfolio/image-10.jpg',
+    src: mediaUrl('portfolio/image-10.jpg'),
     title: 'Crimped Haute Volume Styling',
     subtitle: 'Editorial Hair',
     description: 'Micro-textured crimped volume styled into dramatic elevated silhouette.',
@@ -243,7 +244,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-10',
     type: 'image',
-    src: '/portfolio/image-11.jpg',
+    src: mediaUrl('portfolio/image-11.jpg'),
     title: 'Soft Glam Curled Wig Installation',
     subtitle: 'Custom Styling',
     description: 'Artisan virgin human hair wig pre-styled with bouncy curtain fringe.',
@@ -253,7 +254,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-11',
     type: 'image',
-    src: '/portfolio/image-12.jpg',
+    src: mediaUrl('portfolio/image-12.jpg'),
     title: 'Natural Curls Hydration & Shape',
     subtitle: 'Textured Styling',
     description: 'Deep botanical moisture hydro-therapy and curl definition sculpting.',
@@ -263,7 +264,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-12',
     type: 'image',
-    src: '/portfolio/image-13.jpg',
+    src: mediaUrl('portfolio/image-13.jpg'),
     title: 'Sculpted Scissor Fade & Clean Shave',
     subtitle: 'Barber Cut',
     description: 'Traditional hot-towel straight-razor detailing and scissor-blended temple fade.',
@@ -273,7 +274,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-13',
     type: 'image',
-    src: '/portfolio/image-14.jpg',
+    src: mediaUrl('portfolio/image-14.jpg'),
     title: 'Sleek High Ponytail Installation',
     subtitle: 'Red Carpet Styling',
     description: 'Snag-free architectural high ponytail with silk-wrapped base and fluid length.',
@@ -283,7 +284,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-14',
     type: 'image',
-    src: '/portfolio/image-15.jpg',
+    src: mediaUrl('portfolio/image-15.jpg'),
     title: 'Deep Wine Burgundy Transformation',
     subtitle: 'Gloss Formulation',
     description: 'Rich burgundy tone applied with bond-strengthening plex infusion for saturated luster.',
@@ -293,7 +294,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-15',
     type: 'image',
-    src: '/portfolio/image-16.jpg',
+    src: mediaUrl('portfolio/image-16.jpg'),
     title: 'Artisan HD Glueless Frontal',
     subtitle: 'Custom Wig Install',
     description: 'Fully custom elasticated glueless band fitting for secure daily wear.',
@@ -303,7 +304,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-16',
     type: 'image',
-    src: '/portfolio/image-17.jpg',
+    src: mediaUrl('portfolio/image-17.jpg'),
     title: 'European Beard Sculpt & Lineup',
     subtitle: 'Facial Grooming',
     description: 'Beard sculpting with conditioning oils and precision razor line enhancement.',
@@ -313,7 +314,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-17',
     type: 'image',
-    src: '/portfolio/image-18.jpg',
+    src: mediaUrl('portfolio/image-18.jpg'),
     title: 'Golden Caramel Silk Flow',
     subtitle: 'Virgin Human Hair',
     description: 'Artisan colored raw bundles styled in loose, bouncy commercial waves.',
@@ -323,7 +324,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-18',
     type: 'image',
-    src: '/portfolio/image-19.jpg',
+    src: mediaUrl('portfolio/image-19.jpg'),
     title: 'Cool Ash Brunette Dimension',
     subtitle: 'Lowlight Contrast',
     description: 'Subtle smoky lowlights countering brass and creating editorial depth.',
@@ -333,7 +334,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-19',
     type: 'image',
-    src: '/portfolio/image-20.jpg',
+    src: mediaUrl('portfolio/image-20.jpg'),
     title: 'Geometric Parted Cornrow Architecture',
     subtitle: 'Protective Styling',
     description: 'Precision-parted tribal cornrows sculpted close to the scalp with seamless finish.',
@@ -343,7 +344,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-20',
     type: 'image',
-    src: '/portfolio/image-21.jpg',
+    src: mediaUrl('portfolio/image-21.jpg'),
     title: 'Espresso Melt HD Lace Frontal',
     subtitle: 'Hair Styling',
     description: 'Custom-blended espresso tone on 13x6 HD lace frontal with natural baby hairs.',
@@ -353,7 +354,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-21',
     type: 'image',
-    src: '/portfolio/image-22.jpg',
+    src: mediaUrl('portfolio/image-22.jpg'),
     title: 'Raw Virgin 30" Silk Press Vol. 2',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
@@ -363,7 +364,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-22',
     type: 'image',
-    src: '/portfolio/image-23.jpg',
+    src: mediaUrl('portfolio/image-23.jpg'),
     title: 'Micro-Weft Density Enhancement Vol. 2',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
@@ -373,7 +374,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-23',
     type: 'image',
-    src: '/portfolio/image-24.jpg',
+    src: mediaUrl('portfolio/image-24.jpg'),
     title: 'Champagne Blonde Face Frame Vol. 2',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
@@ -383,7 +384,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-24',
     type: 'image',
-    src: '/portfolio/image-25.jpg',
+    src: mediaUrl('portfolio/image-25.jpg'),
     title: 'Precision Taper & Scissor Blend Vol. 2',
     subtitle: 'Barber Cut & Beard Trim',
     description: 'Hand-crafted European scissor work with tailored taper and razor neck lineup.',
@@ -393,7 +394,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-25',
     type: 'image',
-    src: '/portfolio/image-26.jpg',
+    src: mediaUrl('portfolio/image-26.jpg'),
     title: 'Velvet Cocoa Gloss Transformation Vol. 2',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',
@@ -403,7 +404,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-26',
     type: 'image',
-    src: '/portfolio/image-30.jpg',
+    src: mediaUrl('portfolio/image-30.jpg'),
     title: 'Artisan Custom Wig Melting Vol. 2',
     subtitle: 'Lace Frontal Install',
     description: 'Micro-bleached knots and custom scalp contouring for invisible HD lace wear.',
@@ -413,7 +414,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-27',
     type: 'image',
-    src: '/portfolio/image-31.jpg',
+    src: mediaUrl('portfolio/image-31.jpg'),
     title: 'Warm Toffee Balayage Highlights Vol. 2',
     subtitle: 'Balayage Highlights',
     description: 'Sun-kissed toffee highlights creating movement through layered lengths.',
@@ -423,7 +424,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-28',
     type: 'image',
-    src: '/portfolio/image-32.jpg',
+    src: mediaUrl('portfolio/image-32.jpg'),
     title: 'Signature Classic Barber Fade Vol. 2',
     subtitle: 'Barber Fade & Lineup',
     description: 'Clean mid-fade with texturized crown and natural hairline enhancement.',
@@ -433,7 +434,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-29',
     type: 'image',
-    src: '/portfolio/image-41.jpg',
+    src: mediaUrl('portfolio/image-41.jpg'),
     title: 'Crimped Haute Volume Styling Vol. 2',
     subtitle: 'Editorial Hair',
     description: 'Micro-textured crimped volume styled into dramatic elevated silhouette.',
@@ -443,7 +444,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-30',
     type: 'image',
-    src: '/portfolio/image-42.jpg',
+    src: mediaUrl('portfolio/image-42.jpg'),
     title: 'Soft Glam Curled Wig Installation Vol. 2',
     subtitle: 'Custom Styling',
     description: 'Artisan virgin human hair wig pre-styled with bouncy curtain fringe.',
@@ -453,7 +454,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-31',
     type: 'image',
-    src: '/portfolio/image-43.jpg',
+    src: mediaUrl('portfolio/image-43.jpg'),
     title: 'Natural Curls Hydration & Shape Vol. 2',
     subtitle: 'Textured Styling',
     description: 'Deep botanical moisture hydro-therapy and curl definition sculpting.',
@@ -463,7 +464,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-32',
     type: 'image',
-    src: '/portfolio/image-44.jpg',
+    src: mediaUrl('portfolio/image-44.jpg'),
     title: 'Sculpted Scissor Fade & Clean Shave Vol. 2',
     subtitle: 'Barber Cut',
     description: 'Traditional hot-towel straight-razor detailing and scissor-blended temple fade.',
@@ -473,7 +474,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-33',
     type: 'image',
-    src: '/portfolio/image-45.jpg',
+    src: mediaUrl('portfolio/image-45.jpg'),
     title: 'Sleek High Ponytail Installation Vol. 2',
     subtitle: 'Red Carpet Styling',
     description: 'Snag-free architectural high ponytail with silk-wrapped base and fluid length.',
@@ -483,7 +484,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-34',
     type: 'image',
-    src: '/portfolio/image-46.jpg',
+    src: mediaUrl('portfolio/image-46.jpg'),
     title: 'Deep Wine Burgundy Transformation Vol. 2',
     subtitle: 'Gloss Formulation',
     description: 'Rich burgundy tone applied with bond-strengthening plex infusion for saturated luster.',
@@ -493,7 +494,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-35',
     type: 'image',
-    src: '/portfolio/image-47.jpg',
+    src: mediaUrl('portfolio/image-47.jpg'),
     title: 'Artisan HD Glueless Frontal Vol. 2',
     subtitle: 'Custom Wig Install',
     description: 'Fully custom elasticated glueless band fitting for secure daily wear.',
@@ -503,7 +504,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-36',
     type: 'image',
-    src: '/portfolio/image-48.jpg',
+    src: mediaUrl('portfolio/image-48.jpg'),
     title: 'European Beard Sculpt & Lineup Vol. 2',
     subtitle: 'Facial Grooming',
     description: 'Beard sculpting with conditioning oils and precision razor line enhancement.',
@@ -513,7 +514,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-37',
     type: 'image',
-    src: '/portfolio/image-49.jpg',
+    src: mediaUrl('portfolio/image-49.jpg'),
     title: 'Golden Caramel Silk Flow Vol. 2',
     subtitle: 'Virgin Human Hair',
     description: 'Artisan colored raw bundles styled in loose, bouncy commercial waves.',
@@ -523,7 +524,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-38',
     type: 'image',
-    src: '/portfolio/image-50.jpg',
+    src: mediaUrl('portfolio/image-50.jpg'),
     title: 'Cool Ash Brunette Dimension Vol. 2',
     subtitle: 'Lowlight Contrast',
     description: 'Subtle smoky lowlights countering brass and creating editorial depth.',
@@ -533,7 +534,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-39',
     type: 'image',
-    src: '/portfolio/image-51.jpg',
+    src: mediaUrl('portfolio/image-51.jpg'),
     title: 'Geometric Parted Cornrow Architecture Vol. 2',
     subtitle: 'Protective Styling',
     description: 'Precision-parted tribal cornrows sculpted close to the scalp with seamless finish.',
@@ -543,7 +544,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-40',
     type: 'image',
-    src: '/portfolio/image-52.jpg',
+    src: mediaUrl('portfolio/image-52.jpg'),
     title: 'Espresso Melt HD Lace Frontal Vol. 2',
     subtitle: 'Hair Styling',
     description: 'Custom-blended espresso tone on 13x6 HD lace frontal with natural baby hairs.',
@@ -553,7 +554,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-41',
     type: 'image',
-    src: '/portfolio/image-53.jpg',
+    src: mediaUrl('portfolio/image-53.jpg'),
     title: 'Raw Virgin 30" Silk Press Vol. 3',
     subtitle: 'Hair Studio',
     description: 'Flawless raw virgin hair installation pressed to glass-like fluidity.',
@@ -563,7 +564,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-42',
     type: 'image',
-    src: '/portfolio/image-54.jpg',
+    src: mediaUrl('portfolio/image-54.jpg'),
     title: 'Micro-Weft Density Enhancement Vol. 3',
     subtitle: 'Hair Extensions',
     description: 'Discreet undetectable micro-wefts providing natural volume and weightless fullness.',
@@ -573,7 +574,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-43',
     type: 'image',
-    src: '/portfolio/image-55.jpg',
+    src: mediaUrl('portfolio/image-55.jpg'),
     title: 'Champagne Blonde Face Frame Vol. 3',
     subtitle: 'Balayage & Gloss',
     description: 'Bright luminous money-piece contouring illuminating facial features with high contrast.',
@@ -583,7 +584,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-44',
     type: 'image',
-    src: '/portfolio/image-56.jpg',
+    src: mediaUrl('portfolio/image-56.jpg'),
     title: 'Precision Taper & Scissor Blend Vol. 3',
     subtitle: 'Barber Cut & Beard Trim',
     description: 'Hand-crafted European scissor work with tailored taper and razor neck lineup.',
@@ -593,7 +594,7 @@ export const BASE_PORTFOLIO_ITEMS: PortfolioItem[] = [
   {
     id: 'portfolio-img-45',
     type: 'image',
-    src: '/portfolio/image-57.jpg',
+    src: mediaUrl('portfolio/image-57.jpg'),
     title: 'Velvet Cocoa Gloss Transformation Vol. 3',
     subtitle: 'Rich Brunette',
     description: 'High-shine semi-permanent gloss treatment enhancing natural brunette tones.',

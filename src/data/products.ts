@@ -1,3 +1,4 @@
+import { mediaUrl } from '../lib/media';
 import { Product, ProductCategory } from '../types';
 
 export const CATEGORIES_META: { id: ProductCategory; label: string; icon: string; countText: string; description: string }[] = [
@@ -265,9 +266,9 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 148,
     images: [
-      '/products/jewelry-gold-chain-set.jpg',
-      '/chain1.png',
-      '/chain1.jpg',
+      mediaUrl('products/jewelry/jewelry-gold-chain-set.jpg'),
+      mediaUrl('products/jewelry/chain1.png'),
+      mediaUrl('products/jewelry/chain1.jpg'),
     ],
     inStock: true,
     stockCount: 35,
@@ -302,8 +303,8 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 94,
     images: [
-      '/products/jewelry-kiss-pendant.jpg',
-      '/products/jewelry-nameplate-pendant.jpg',
+      mediaUrl('products/jewelry/jewelry-kiss-pendant.jpg'),
+      mediaUrl('products/jewelry/jewelry-nameplate-pendant.jpg'),
     ],
     inStock: true,
     stockCount: 18,
@@ -335,8 +336,8 @@ export const PRODUCTS: Product[] = [
     rating: 4.9,
     reviewCount: 62,
     images: [
-      '/products/jewelry-rhinestone-set.jpg',
-      '/products/jewelry-teardrop-combo.jpg',
+      mediaUrl('products/jewelry/jewelry-rhinestone-set.jpg'),
+      mediaUrl('products/jewelry/jewelry-teardrop-combo.jpg'),
       'https://images.unsplash.com/photo-1611591475168-9635e9f8fb19?auto=format&fit=crop&w=600&q=75',
     ],
     inStock: true,
@@ -368,8 +369,8 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 128,
     images: [
-      '/chain1.jpg',
-      '/chain1.png',
+      mediaUrl('products/jewelry/chain1.jpg'),
+      mediaUrl('products/jewelry/chain1.png'),
       'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?auto=format&fit=crop&w=600&q=75',
     ],
     inStock: true,
@@ -438,7 +439,7 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 88,
     images: [
-      '/chain1.jpg',
+      mediaUrl('products/jewelry/chain1.jpg'),
       'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=75',
       'https://images.unsplash.com/photo-1611591475168-9635e9f8fb19?auto=format&fit=crop&w=600&q=75',
     ],
@@ -988,7 +989,7 @@ export const PRODUCTS: Product[] = [
     rating: 5.0,
     reviewCount: 110,
     images: [
-      '/products/bag-patterned-set.jpg',
+      mediaUrl('products/handbags/bag-patterned-set.jpg'),
       'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=75',
     ],
     inStock: true,
