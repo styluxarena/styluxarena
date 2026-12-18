@@ -34,7 +34,7 @@ styluxarena-media/
 └── services/               # Admin-uploaded hair & beauty service media
 ```
 
-Media URLs are resolved through [`src/lib/media.ts`](src/lib/media.ts) using `VITE_MEDIA_BASE_URL` (currently `https://pub-76bb10537b564c62acf5d60ce1f5445c.r2.dev`, ready to switch to `https://media.styluxarena.com` once `styluxarena.com` DNS is on Cloudflare).
+Media URLs are resolved through [`src/lib/media.ts`](src/lib/media.ts) using `VITE_MEDIA_BASE_URL` (`https://media.styluxarena.com`).
 
 ---
 

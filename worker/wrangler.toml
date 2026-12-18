@@ -4,8 +4,7 @@ compatibility_date = "2025-03-01"
 
 [vars]
 FIREBASE_PROJECT_ID = "stylux-arena-e55b7"
-# Switch to https://media.styluxarena.com once styluxarena.com DNS is on Cloudflare
-MEDIA_PUBLIC_BASE_URL = "https://pub-76bb10537b564c62acf5d60ce1f5445c.r2.dev"
+MEDIA_PUBLIC_BASE_URL = "https://media.styluxarena.com"
 ALLOWED_ORIGINS = "https://styluxarena.com,https://www.styluxarena.com,http://localhost:3000,http://localhost:5173"
 # Comma-separated list of admin emails allowed to upload media.
 # You can also override this with `wrangler secret put ADMIN_EMAILS`.

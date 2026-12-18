@@ -1,6 +1,6 @@
 export const MEDIA_BASE_URL = (
   import.meta.env.VITE_MEDIA_BASE_URL ||
-  'https://pub-76bb10537b564c62acf5d60ce1f5445c.r2.dev'
+  'https://media.styluxarena.com'
 ).replace(/\/+$/, '');
 
 /**
